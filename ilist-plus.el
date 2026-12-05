@@ -1320,6 +1320,12 @@ The outline is built from SOURCE, or by default from the buffer shown in
     (setq ilist-plus--timer
           (run-with-idle-timer (ilist-plus--opt 'idle-update-delay) t #'ilist-plus--update-all))))
 
+(defun ilist-plus--restart-timer-maybe ()
+  "Restart the update timer when an Ilist window reappears, e.g. on a view switch."
+  (when (and (not ilist-plus--timer)
+             (cl-some #'ilist-plus--window (ilist-plus--buffers)))
+    (ilist-plus--start-timer)))
+
 ;;; Display and toggle
 
 (defun ilist-plus--display-action ()
@@ -2065,6 +2071,7 @@ The symbol `unsaved' when it was not touched.")
   (add-hook 'enable-theme-functions #'ilist-plus--theme-change-setup)
   (add-hook 'delete-frame-functions #'ilist-plus--frame-deleted)
   (add-hook 'after-make-frame-functions #'ilist-plus--drop-duplicate-frame-id)
+  (add-hook 'window-configuration-change-hook #'ilist-plus--restart-timer-maybe)
   ;; Keeps existing `imenu-list-smart-toggle' key bindings working if in compat mode
   (when ilist-plus-imenu-list-compat
     (advice-add 'imenu-list-smart-toggle :override #'ilist-plus-toggle)))
@@ -2077,6 +2084,7 @@ The symbol `unsaved' when it was not touched.")
   (remove-hook 'enable-theme-functions #'ilist-plus--theme-change-setup)
   (remove-hook 'delete-frame-functions #'ilist-plus--frame-deleted)
   (remove-hook 'after-make-frame-functions #'ilist-plus--drop-duplicate-frame-id)
+  (remove-hook 'window-configuration-change-hook #'ilist-plus--restart-timer-maybe)
   (advice-remove 'imenu-list-smart-toggle #'ilist-plus-toggle))
 
 ;;;###autoload
