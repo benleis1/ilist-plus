@@ -6,6 +6,7 @@
 
 ;; Author: Benjamin Leis <benleis1@gmail.com>
 ;; Maintainer: Benjamin Leis <benleis1@gmail.com>
+;; Assisted-by: Claude:Opus
 ;; Version: 1.0.0
 ;; Package-Requires: ((emacs "29.1"))
 ;; Keywords: convenience outlines tools
