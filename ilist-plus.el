@@ -6,7 +6,7 @@
 
 ;; Author: Benjamin Leis <benleis1@gmail.com>
 ;; Maintainer: Benjamin Leis <benleis1@gmail.com>
-;; Version: 0.0.4
+;; Version: 1.0.0
 ;; Package-Requires: ((emacs "29.1"))
 ;; Keywords: convenience outlines tools
 ;; URL: https://github.com/benleis1/ilist-plus
@@ -22,8 +22,6 @@
 ;;  888   888   888  o.  )88b   888 .     88
 ;; o888o o888o o888o 8""888P'   "888"     88
 ;; ```
-
-;; **BETA release**
 
 ;; This package inspired by Emac's imenu-list provides a richer outline sidebar. It adds
 ;; hierarchical folding, sorting, Git modification indicators, improved styling and better indexing
@@ -483,7 +481,7 @@ Shared by all three styles.")
 (defconst ilist-plus-expanded-marker "▼"
   "Marker shown before an unfolded (visible) entry.
 In the `classic' `ilist-plus-tree-style'. `straight'/`curved' show no
-marker at all when expanded -- the tree lines already convey the
+marker at all when expanded. The tree lines already convey the
 structure.")
 
 (defun ilist-plus--set-tree-style (symbol value)
@@ -516,16 +514,13 @@ visible right away instead of waiting for the next unrelated refresh."
 
 ;;; Tree-line rendering (`straight'/`curved' `ilist-plus-tree-style')
 ;;
-;; `imenu-list-insert-entries' (advised below, `classic' style
-;; untouched) builds each line as: an ancestor-guide prefix (one
-;; 3-char cell per ancestor level -- "│  " if that ancestor has later
-;; siblings, "   " if it was the last child), then, for entries below
-;; the root, a 3-char branch cell ("├─ "/"└─ " or "╰─ " when curved).
-;; A container's own branch cell is tagged with the `ilist-plus-fold-marker' text
-;; property so `ilist-plus--set-marker-at-point' can find and replace
-;; it with `ilist-plus-collapsed-marker' once the container is
-;; folded, without ever changing the line's length -- folding only
-;; ever toggles a `display' override on that fixed-width span.
+;; `imenu-list-insert-entries' builds each line as: an ancestor-guide prefix (one 3-char cell per
+;; ancestor level "│ " if that ancestor has later siblings, " " if it was the last child), then, for
+;; entries below the root, a 3-char branch cell ("├─ "/"└─ " or "╰─ " when curved). A container's
+;; own branch cell is tagged with the `ilist-plus-fold-marker' text property so
+;; `ilist-plus--set-marker-at-point' can find and replace it with `ilist-plus-collapsed-marker' once
+;; the container is folded, without ever changing the line's length. Folding only ever toggles a
+;; `display' override on that fixed-width span.
 
 (cl-defstruct (ilist-plus--node (:constructor ilist-plus--node-create)
                                 (:copier nil))
@@ -769,9 +764,8 @@ likewise unclickable."
         (forward-line 1)))))
 
 ;;; Direct, hideshow-free folding.
-;; Emacs 31 rewrote hideshow.el, and its new engine has a reproducible
-;; bug where hiding several blocks within one command silently fails
-;; partway through, with no error -- confirmed across every hideshow
+;; Added since Emacs 31 rewrote hideshow.el, and its new engine has a reproducible bug where hiding
+;; several blocks within one command silently fails partway through.
 (defvar ilist-plus--invisible-spec 'ilist-plus-fold
   "Symbol used as the `invisible' overlay property for folded *Ilist* blocks.")
 
@@ -853,7 +847,7 @@ Calculated from the start of line I+1 (i.e. *after* I's own header line
 (defvar-local ilist-plus-autofold-depth 2 "Initial depth to expand the ilist-plus window.")
 
 ;; Track whether we've shown this buffer's imenu-list at least once, and
-;; if so, which containers were folded the last time we looked -- both
+;; if so, which containers were folded the last time we looked. Both
 ;; are buffer-local to the *source* buffer (not the shared *Ilist*
 ;; buffer), so each buffer remembers its own fold state independently.
 (defvar-local ilist-plus--folded-once nil
@@ -1045,7 +1039,7 @@ Replaces hideshow's `hs-toggle-hiding' (formerly bound to TAB and \"f\")."
             (ilist-plus--hide-region (car span) (cdr span))
             (ilist-plus--relocate-hidden-highlight (car span) (cdr span))
             (ilist-plus--fold-path (ilist-plus--node-path node)))))))
-  ;; A full marker refresh, not just the toggled line's -- `show-region'
+  ;; A full marker refresh, not just the toggled line's. `show-region'
   ;; removes every nested fold overlay in the span, so any child
   ;; containers that were folded need their own arrow flipped back to
   ;; expanded too.
@@ -1459,7 +1453,7 @@ functor like `ilist-plus-get-field-name'."
 ;; Buffer-local sort/grouping strategy, set via `ilist-plus-switch-sort' and
 ;; multiplexed on by `ilist-plus-sort-advice' and, for the elisp indexer,
 ;; `ilist-plus-elisp-index' itself. One of:
-;;   nil (or 'position) -- the default: whatever order/structure the
+;;   nil (or 'position): -- whatever order/structure the
 ;;     create-index-function naturally produces (physical position, nested
 ;;     under headers for elisp).
 ;;   'alphabetical -- `ilist-plus-sort-alphabetically' post-processes
@@ -1680,7 +1674,7 @@ For use in the mode-line."
 
 ;; Back POS up over contiguous comment-only/blank lines immediately
 ;; preceding it in BUFFER, never crossing below FLOOR (the previous
-;; entry's own raw position in adjacency order) -- a `diff-hl' hunk
+;; entry's own raw position in adjacency order). A `diff-hl' hunk
 ;; touching a doc-comment that introduces an entry should count as a
 ;; change to THAT entry, not to whichever entry happens to sort right
 ;; before it, since the comment lines themselves aren't separately
@@ -1696,10 +1690,7 @@ to go back."
       ;; falls mid-line (it's another entry's own match position, e.g. at
       ;; a defun's NAME, not its line start), but for `^'-anchored
       ;; patterns like "Sections" it lands right at that line's own
-      ;; beginning -- in which case a raw `>=' comparison would let the
-      ;; walk step onto and swallow FLOOR's entire line as if it were
-      ;; just an anonymous leading comment, when it's actually the
-      ;; previous entry's own exclusive territory.
+      ;; beginning.
       (let ((floor-bol (progn (goto-char floor) (line-beginning-position))))
         (goto-char pos)
         (beginning-of-line)
@@ -1711,34 +1702,17 @@ to go back."
             (setq start (point)))
           start)))))
 
-;; Buffer-local table (in the SOURCE buffer, i.e. the elisp buffer being
-;; indexed, not the *Ilist* buffer) mapping every leaf's raw, normalized
-;; buffer position to its true (BEG . END) span, as computed once by
-;; `ilist-plus-elisp-parse-and-tag-ranges'. `ilist-plus--entry-range'
-;; reads this to answer is a diff-hl hunk inside this entry's span
+;; Buffer-local table (in the SOURCE buffer, i.e. the elisp buffer being indexed, not the *Ilist*
+;; buffer) mapping every leaf's raw, normalized buffer position to its true (BEG . END) span, as
+;; computed once by `ilist-plus-elisp-parse-and-tag-ranges'. `ilist-plus--entry-range' reads this to
+;; answer is a diff-hl hunk inside this entry's span
 (defvar-local ilist-plus--range-table nil)
 
-;; Call `imenu--generic-function' in the current buffer and populate
-;; `ilist-plus--range-table' with every resulting leaf's true (BEG
-;; . END) span -- BEG backed up over its own leading comment (see
-;; `ilist-plus-elisp-back-over-comments'), END the very next entry's
-;; (equally backed-up) start anywhere in the buffer, across every
-;; category including "Sections"/"Subsections", or `point-max' for the
-;; physically last entry. Computed once here, from true physical
-;; adjacency across ALL entries regardless of category, before any
-;; mode-specific bucketing/nesting/sorting.
-;;
-;; Keyed by each entry's own RAW position
-;; (not its backed-up BEG), normalized to a plain integer since two
-;; distinct marker objects at the same buffer position are not `eql' --
-;; this is also what makes the table double as a lookup for the
-;; synthetic "" declaration leaf `ilist-plus-elisp-build-header' fabricates
-;; for a Section/Subsection header (a fresh cons with no property of its
-;; own, but pointing at the same raw position the header's own leaf in
-;; RAW was keyed under). Returns RAW, for the caller to bucket/nest as
-;; before.
+;; Call `imenu--generic-function' in the current buffer and populate `ilist-plus--range-table' with
+;; every resulting leaf's true (BEG . END) span. Computed once here, from true physical adjacency
+;; across ALL entries regardless of category, before any mode-specific bucketing/nesting/sorting.
 (defun ilist-plus-elisp-parse-and-tag-ranges ()
-  "Internal indexing function that setsup the range table."
+  "Internal indexing function that sets up the range table."
   (let* ((raw (imenu--generic-function imenu-generic-expression))
          (leaves (sort (ilist-plus-elisp-flatten-raw raw)
 		       (lambda (a b) (< (cdr a) (cdr b)))))
@@ -1820,9 +1794,9 @@ to go back."
 ;; used to nest a Section's Subsections underneath it) inserted before
 ;; header's own Use-package/function/other-category entries.
 ;; CATEGORY-BUCKETS is an alist of (CATEGORY-NAME . HASH-TABLE), one entry
-;; per non-function, non-Use-package category (Variables/Types/...), each
-;; HASH-TABLE mapping a header NAME to that category's entries physically
-;; inside it -- same shape as FN-BUCKETS/PKG-BUCKETS.
+;; per non-function, non-Use-package category (Variables/Types/...). Each
+;; HASH-TABLE entry maps  header NAME to that category's entries physically
+;; inside it.
 (defun ilist-plus-elisp-build-header (name start fn-buckets pkg-buckets category-buckets &optional children)
   (let ((fns (gethash name fn-buckets))
         (pkgs (gethash name pkg-buckets)))
@@ -1909,7 +1883,7 @@ to go back."
 		      sub-orphans)
 	      (cdr fn-bucketed)))))
 
-;; Flat by-type view: no header nesting at all -- every category
+;; Flat by-type view: no header nesting at all. Every category
 ;; (Functions/Use-package/Variables/Types/...) becomes its own top-level
 ;; group, sorted by position within. "Sections"/"Subsections" are dropped
 ;; rather than shown as an empty-feeling category, since they're purely a
@@ -1942,8 +1916,7 @@ to go back."
 
 (defface ilist-plus-modified-face
   `((t (:inherit ilist-plus-face :background ,(ilist-plus--modus-color 'bg-changed nil "yellow"))))
-  "Face for imenu-list entries covering a source section with a
-pending `diff-hl' change."
+  "Face for imenu-list entries with a pending `diff-hl' change in them."
   :group 'ilist-plus)
 
 (defun ilist-plus--modus-apply-heading-colors ()
@@ -1976,17 +1949,14 @@ pending `diff-hl' change."
         found))))
 
 (defun ilist-plus--entry-range (entry buffer &optional translator)
-  "ENTRY's true (BEG . END) span, or nil if it has no position of its
-own or BUFFER's indexer doesn't tag ranges (see
-`ilist-plus--range-table', elisp-only via
-`ilist-plus-elisp-parse-and-tag-ranges'). Looks up ENTRY's own
-`ilist-plus--entry-position' (normalized to a plain integer, since two
-distinct marker objects at the same buffer position are not `eql') in
-BUFFER's range table -- this works for the synthetic \"\" declaration leaf
-`ilist-plus-elisp-build-header' fabricates for a Section/Subsection header
-too, since that leaf's position is the same raw position the header's own
-leaf in RAW was keyed under when the table was built.
-TRANSLATOR is as for `ilist-plus--entry-position'."
+  "Return the ENTRY's true (BEG . END) span.
+nil if it has no position of its own or BUFFER's indexer doesn't tag
+ranges. Looks up ENTRY's own `ilist-plus--entry-position' in BUFFER's
+range table. This works for the synthetic \"\" declaration leaf
+`ilist-plus-elisp-build-header' fabricates for a Section/Subsection
+header too, since that leaf's position is the same raw position the
+header's own leaf in RAW was keyed under when the table was built.
+TRANSLATOR is the same as for `ilist-plus--entry-position'."
   (let ((pos (ilist-plus--entry-position entry translator)))
     (when pos
       (let ((key (if (markerp pos) (marker-position pos) pos))
@@ -1994,17 +1964,9 @@ TRANSLATOR is as for `ilist-plus--entry-position'."
         (and table (gethash key table))))))
 
 (defun ilist-plus--mark-modified (entries buffer index-table leaf-modified &optional translator)
-  "Mark LEAF-MODIFIED (via INDEX-TABLE, a hash table from entry to its
-index in the flattened, display-order list) for every leaf in ENTRIES --
-any nesting depth -- whose own `ilist-plus--entry-range' overlaps a
-`diff-hl' hunk in BUFFER, per `ilist-plus--section-modified-p'. A
-container is marked whenever any of its descendants is (plain recursive
-OR, no separate span check of its own). Ranges are computed once, up
-front, from true physical adjacency across every entry regardless of
-category (see `ilist-plus-elisp-parse-and-tag-ranges'), so they already
-partition the buffer without any gaps. Returns non-nil if anything in
-ENTRIES or their descendants got marked.  TRANSLATOR is as for
-`ilist-plus--entry-position'."
+  "Mark LEAF-MODIFIED for every leaf in ENTRIES.
+Any nesting depth. whose own `ilist-plus--entry-range' overlaps a
+`diff-hl' hunk in BUFFER will be marked. Retrieve against the INDEX-TABLE"
   (let (any-modified)
     (dolist (entry entries)
       (let ((modified
@@ -2046,9 +2008,9 @@ IBUF is the ilistplus buffer."
 
 ;;; Global minor mode
 
-;; Everything the mode installs -- hooks on `emacs-lisp-mode-hook'/`enable-theme-functions', the
-;; mode-line format and the `imenu-list-smart-toggle' redirection -- is inherently global, so this
-;; is a `:global' minor mode rather than a buffer-local one.  `ilist-plus-toggle' requires it.
+;; Everything the mode installs. This adds hooks on `emacs-lisp-mode-hook'/`enable-theme-functions'.
+;; The mode-line format and the `imenu-list-smart-toggle' redirection is inherently global, so this
+;; is a `:global' minor mode rather than a buffer-local one.
 
 (defvar ilist-plus-mode--saved-mode-line-format 'unsaved
   "`imenu-list-mode-line-format' as it was before `ilist-plus-mode' set its own.
