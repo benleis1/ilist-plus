@@ -24,22 +24,25 @@
 ;; o888o o888o o888o 8""888P'   "888"     88
 ;; ```
 
-;; This package inspired by Emac's imenu-list provides a richer outline sidebar. It adds
-;; hierarchical folding, sorting, Git modification indicators, improved styling and better indexing
-;; for elisp, org and treesitter java. For navigating large files, ilist-plus make the outline
-;; substantially more informative and interactive. Stock imenu-list gives you a flat, ordered by
-;; position index; this package turns it into a more dynamic outline by leveraging hierarchy and
-;; folding strategies, so the side window tracks where you are and how deep you are without extra
-;; effort.
+;; This package inspired by Emac's imenu-list provides a richer outline sidebar.
+;; It adds hierarchical folding, sorting, Git modification indicators, improved
+;; styling and better indexing for elisp, org and treesitter java. For
+;; navigating large files, ilist-plus make the outline substantially more
+;; informative and interactive. Stock imenu-list gives you a flat, ordered by
+;; position index; this package turns it into a more dynamic outline by
+;; leveraging hierarchy and folding strategies, so the side window tracks where
+;; you are and how deep you are without extra effort.
 
 ;; ## Samples
 ;; ![Before - with just imenu-ilist](./before.png)
 ;;    This shows what imenu-list looks like by itself.
 ;;
-;; ![After - with ilist-plus](./after.png) This shows what ilist-plus changes immediately. Note: the
-;;    new hierarchy based on the elisp header comments and autofolding.
+;; ![After - with ilist-plus](./after.png) This shows what ilist-plus changes
+;;    immediately. Note: the new hierarchy based on the elisp header comments
+;;    and autofolding.
 ;;
-;; ![More Details](./demo3.png) One of the ascii tree styles and some additional feature callouts.
+;; ![More Details](./demo3.png) One of the ascii tree styles and some additional
+;; !feature callouts.
 ;;
 ;; ![Folding Behavior](./demo2.gif)
 ;;    The dynamic folding behavior.
@@ -49,25 +52,33 @@
 ;; * menu entry sorting (alphabetical/postion etc.)
 ;; * custom mode-line formatting
 ;; * a new face for highlighting the current location
-;; * default autofolding levels. For example: autofold every node deeper than 2 levels on initial open.
+;; * default autofolding levels. For example: autofold every node deeper than 2
+;; * levels on initial open.
 ;; * auto unfolding for the current node the cursor is located at.
 
 ;; ## Semantics
 ;; * Integration with diff-hl to visually show which entries are modified.
-;; * Expanded hierarchical indexing for elisp that parse header/subheader comments and organize based on that.
+;; * Expanded hierarchical indexing for elisp that parse header/subheader
+;; * comments and organize based on that.
 ;; * Expanded hierarchical indexing for treesitter java mode
 ;; * perf optimization for org mode.
 
 ;; ## Requirements
-;; 1. Recommended: modus-themes loaded with a theme active — modus-themes-get-color-value is called
-;;    at defface time for ilist-plus-hl-face and ilist-plus-modified-face.
-;; 2. Recommended: a fg-hl-imenu entry in modus-themes-common-palette-overrides — without it the
-;;      highlight face has no foreground color.
-;; 3. Optional: diff-hl package + global-diff-hl-mode enabled, for the VC-modified highlighting to work
+;; 1. Recommended: modus-themes loaded with a theme active —
+;; modus-themes-get-color-value is called at defface time for ilist-plus-hl-face
+;; and ilist-plus-modified-face.
+
+;; 2. Recommended: a fg-hl-imenu entry in modus-themes-common-palette-overrides
+;;      — without it the highlight face has no foreground color.
+
+;; 3. Optional: diff-hl package + global-diff-hl-mode enabled, for the
+;; VC-modified highlighting to work
 
 ;; ## Backwards Compatibility
-;; * The lastest implementation no longer extends imenu-list and instead fully replaces it.
-;; * To keep an existing imenu-list configuration, see `ilist-plus-imenu-list-compat`.
+;; * The lastest implementation no longer extends imenu-list and instead fully
+;; * replaces it.
+;; * To keep an existing imenu-list configuration, see
+;; * `ilist-plus-imenu-list-compat`.
 ;;
 ;; ## Installing
 ;; 1. Install this package using `use-package`
@@ -80,8 +91,8 @@
 ;; ```
 ;; (ilist-plus-mode 1)
 ;; ```
-;; 3. Hookup the elisp and/or java indexers (ilist-plus-elisp-index and ilist-plus-java-ts-index)
-;;   in a hook with a default autofold depth.
+;; 3. Hookup the elisp and/or java indexers (ilist-plus-elisp-index and
+;;   ilist-plus-java-ts-index) in a hook with a default autofold depth.
 ;;
 ;; ```
 ;; (add-hook 'emacs-lisp-mode-hook
@@ -89,27 +100,34 @@
 ;;             	      (setq-local ilist-plus-autofold-depth 2)
 ;;                    (setq-local imenu-create-index-function 'ilist-plus-elisp-index)))
 ;; ```
-;; 4. Enable `ilist-plus-mode`, then turn on the side window by calling `ilist-plus-toggle`. Every frame has its own outline buffer,
-;;    `*IListPlus[N]*`, that tracks, folds and toggles independently of the other frames.
+;; 4. Enable `ilist-plus-mode`, then turn on the side window by calling
+;; `ilist-plus-toggle`. Every frame has its own outline buffer,
+;;    `*IListPlus[N]*`, that tracks, folds and toggles independently of the
+;;    other frames.
 ;;
 ;; ## Customization
 ;; * The tree style is set via the custom variable `ilist-plus-tree-style`.
 ;; * Window and update behavior: `ilist-plus-position`, `ilist-plus-size`,
-;;   `ilist-plus-focus-after-activation`, `ilist-plus-auto-resize`, `ilist-plus-update-current-entry`,
-;;   `ilist-plus-auto-update`, `ilist-plus-idle-update-delay`, `ilist-plus-after-jump-hook` and
+;;   `ilist-plus-focus-after-activation`, `ilist-plus-auto-resize`,
+;;   `ilist-plus-update-current-entry`,
+;;   `ilist-plus-auto-update`, `ilist-plus-idle-update-delay`,
+;;   `ilist-plus-after-jump-hook` and
 ;;   `ilist-plus-update-hook`.
-;; * Set `ilist-plus-imenu-list-compat` to non-nil to have ilist-plus read the matching `imenu-list-*`
-;;   options (and hooks, and the `imenu-list` entry faces) when they are defined. Off by default.
-;; * Set fg-hl-imenu to some color in a modus palette override to set the foreground color for the current
-;; entry
+;; * Set `ilist-plus-imenu-list-compat` to non-nil to have ilist-plus read the
+;;   matching `imenu-list-*` options (and hooks, and the `imenu-list` entry
+;;   faces) when they are defined. Off by default.
+
+;; * Set fg-hl-imenu to some color in a modus palette override to set the
+;; foreground color for the current entry
 ;;
 
 ;; ## Key bindings
-;; Bindings active in the `*IListPlus[N]*` buffers (`ilist-plus-major-mode-map`). Rows marked `*` are
-;; bindings that stock imenu-list does not have.
+;; Bindings active in the `*IListPlus[N]*` buffers
+;; (`ilist-plus-major-mode-map`). Rows marked `*` are bindings that stock
+;; imenu-list does not have.
 ;;
-;; | Key              | Command                      | Description                                          |
-;; |------------------|-------------------------------|-------------------------------------------------------|
+;; | Key              | Command                      | Description   |
+;; |------------------|------------------------------|---------------|
 ;; | `RET` / `mouse-2`| `ilist-plus-ret-dwim`        | Jump to the entry at point                            |
 ;; | `SPC`            | `ilist-plus-display-dwim`    | Display the entry without leaving the Ilist buffer    |
 ;; | `TAB` *          | `ilist-plus-toggle-at-point` | Toggle fold/unfold of the entry at point               |
@@ -126,23 +144,18 @@
 
 ;;; Code:
 
-;; ilist-plus renders and tracks its own outline buffers (one `*IListPlus[N]*' per frame). See
-;; `ilist-plus-imenu-list-compat' to reuse an existing imenu-list configuration.
+;; ilist-plus renders and tracks its own outline buffers (one `*IListPlus[N]*'
+;; per frame). See `ilist-plus-imenu-list-compat' to reuse an existing
+;; imenu-list configuration.
 (require 'imenu)
 (require 'cl-lib)
 (require 'hl-line)
 
 ;; pre-declarations
 
-(declare-function treesit-node-children treesit.el)
-(declare-function treesit-node-text treesit.el)
-(declare-function treesit-buffer-root-node treesit.el)
-(declare-function imenu--subalist-p imenu.el)
-(declare-function imenu--generic-function imenu.el)
-(declare-function eglot--lsp-position-to-point "eglot")
+(declare-function eglot-range-region "eglot")
 (declare-function eglot-managed-p "eglot")
 
-(defvar imenu--index-alist)
 (defvar ilist-plus-mode)
 (defvar imenu-list-mode-line-format)
 (defvar ilist-plus-sort-strategy)
@@ -514,14 +527,6 @@ visible right away instead of waiting for the next unrelated refresh."
   :group 'ilist-plus)
 
 ;;; Tree-line rendering (`straight'/`curved' `ilist-plus-tree-style')
-;;
-;; `imenu-list-insert-entries' builds each line as: an ancestor-guide prefix (one 3-char cell per
-;; ancestor level "│ " if that ancestor has later siblings, " " if it was the last child), then, for
-;; entries below the root, a 3-char branch cell ("├─ "/"└─ " or "╰─ " when curved). A container's
-;; own branch cell is tagged with the `ilist-plus-fold-marker' text property so
-;; `ilist-plus--set-marker-at-point' can find and replace it with `ilist-plus-collapsed-marker' once
-;; the container is folded, without ever changing the line's length. Folding only ever toggles a
-;; `display' override on that fixed-width span.
 
 (cl-defstruct (ilist-plus--node (:constructor ilist-plus--node-create)
                                 (:copier nil))
@@ -689,8 +694,7 @@ STYLE is `straight' or `curved'.
 
 For a container, its own connector cell is part of the button's label,
 not text inserted ahead of it, so a click anywhere on the connector
-toggles the fold, the same as clicking the marker does in
-`classic' style.  A leaf's branch cell stays outside its button,
+toggles the fold.  A leaf's branch cell stays outside its button,
 matching `classic', where the indentation ahead of a leaf's name is
 likewise unclickable."
   (let ((entry (ilist-plus--node-entry node))
@@ -1147,7 +1151,7 @@ Rescan imenu even if the buffer is unchanged when FORCE is non-nil.
    ((and (fboundp #'eglot-managed-p) (eglot-managed-p))
     (lambda (pos)
       (if (arrayp pos)
-          (eglot--lsp-position-to-point (plist-get (plist-get (aref pos 0) :range) :start) t)
+          (car (eglot-range-region (plist-get (aref pos 0) :range) t))
         pos)))
    (t #'identity)))
 
@@ -1564,7 +1568,7 @@ For use in the mode-line."
   ;; construct a list of all fields, constructors and methods.
   ;; Recursion occurs when there is an inner class.
   ;; predeclare so byte compiling is happy.
-  (declare-function ilist-plus-walk-object-declaration ilist-plus.el)
+  (declare-function ilist-plus-walk-object-declaration "ilist-plus.el")
   (defun ilist-plus-walk-object-declaration (classnode buffer)
     (let ((constructors ())
           (fields ())
@@ -1673,14 +1677,6 @@ For use in the mode-line."
         (push entry leaves)))
     leaves))
 
-;; Back POS up over contiguous comment-only/blank lines immediately
-;; preceding it in BUFFER, never crossing below FLOOR (the previous
-;; entry's own raw position in adjacency order). A `diff-hl' hunk
-;; touching a doc-comment that introduces an entry should count as a
-;; change to THAT entry, not to whichever entry happens to sort right
-;; before it, since the comment lines themselves aren't separately
-;; indexed. FLOOR stops the backward walk from swallowing a line that
-;; already belongs to the previous entry.
 (defun ilist-plus-elisp-back-over-comments (pos buffer floor)
   "Go backwards from the current position over any comments.
 POS is the position within BUFFER. FLOOR is an absolute limit on how far
@@ -1775,11 +1771,10 @@ to go back."
     (cons buckets (nreverse orphans))))
 
 ;; If one of SECTIONS is named "Code" (the ";;; Code:" boilerplate header
-;; conventional in Elisp files), nest every section that follows it
-;; underneath it instead of leaving them as top-level siblings, since
-;; everything after ";;; Code:" belongs to "the code" rather than being a
-;; peer of Commentary/Code/etc.
+;; convention in Elisp files), nest every section that follows it
+;; underneath it instead of leaving them as top-level siblings.
 (defun ilist-plus-elisp-nest-under-code (sections)
+  "Move all SECTIONS after a code header under it."
   (let ((rest sections) before)
     (catch 'done
       (while rest
