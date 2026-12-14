@@ -830,7 +830,7 @@ Calculated from the start of line I+1 (i.e. *after* I's own header line
     (define-key map (kbd "g") #'ilist-plus-refresh)
     (define-key map (kbd "q") #'ilist-plus-quit-window)
     (define-key map (kbd "s") #'ilist-plus-switch-sort)
-    (define-key map (kbd "/") #'ilist-plus-complete-entry)
+    (define-key map (kbd "/") #'ilist-plus-search-for-entry)
     map)
   "Keymap of `ilist-plus-major-mode'.")
 
@@ -1441,7 +1441,7 @@ suffix when several entries share a path."
       (setq i (1+ i)))
     (nreverse candidates)))
 
-(defun ilist-plus-complete-entry ()
+(defun ilist-plus-search-for-entry ()
   "Read an entry with completion and move to it in the Ilist buffer.
 Folds hiding the entry are opened.  The source buffer is not touched."
   (interactive)
