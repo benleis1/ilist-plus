@@ -8,7 +8,7 @@
 ;; Maintainer: Benjamin Leis <benleis1@gmail.com>
 ;; Assisted-by: Claude:Opus
 ;; Version: 1.0.0
-;; Package-Requires: ((emacs "29.1"))
+;; Package-Requires: ((emacs "31.1"))
 ;; Keywords: convenience outlines tools
 ;; URL: https://github.com/benleis1/ilist-plus
 
@@ -1739,6 +1739,7 @@ to go back."
 ;; already sorted by position), covering from the entry's own marker up to
 ;; the next entry's marker, or point-max for the last one.
 (defun ilist-plus-elisp-ranges (entries)
+  "Create a list of ranges for the given ENTRIES."
   (let (ranges)
     (while entries
       (push (list (caar entries) (cdar entries)
@@ -1750,6 +1751,7 @@ to go back."
 ;; Name of the range in RANGES that POS falls inside, or nil
 ;; if POS precedes the first range (or there are no ranges at all).
 (defun ilist-plus-elisp-find-section (ranges pos)
+  "Find the range within RANGES which contains POS."
   (catch 'found
     (dolist (range ranges)
       (when (and (>= pos (nth 1 range)) (< pos (nth 2 range)))
@@ -1760,6 +1762,8 @@ to go back."
 ;; (BUCKETS . ORPHANS): BUCKETS is a hash table of range name -> entries
 ;; (ascending), ORPHANS the entries (ascending) that precede every range.
 (defun ilist-plus-elisp-bucket-by-section (entries ranges)
+  "Bucket the list of ENTRIES by section.
+RANGES supplies all the section ranges."
   (let ((buckets (make-hash-table :test 'equal))
         (orphans nil))
     (dolist (entry entries)
@@ -1785,15 +1789,14 @@ to go back."
           (setq rest (cdr rest))))
       sections)))
 
-;; Build a nested imenu alist entry for a header named NAME at buffer
-;; position START, with CHILDREN (already-built nested entries, if any --
-;; used to nest a Section's Subsections underneath it) inserted before
-;; header's own Use-package/function/other-category entries.
-;; CATEGORY-BUCKETS is an alist of (CATEGORY-NAME . HASH-TABLE), one entry
-;; per non-function, non-Use-package category (Variables/Types/...). Each
-;; HASH-TABLE entry maps  header NAME to that category's entries physically
-;; inside it.
 (defun ilist-plus-elisp-build-header (name start fn-buckets pkg-buckets category-buckets &optional children)
+  "Build a nested imenu alist entry for a header named NAME at buffer.
+START supplies the position for header NAME.
+FN-BUCKETS supplies the map of all elisp functions
+PKG-BUCKETS supplies the map of all use-packages declarations.
+CATEGORY-BUCKETS supplies the map of all categories i.e. variables and types.
+CHILDREN supplies already built children for this function to nest beneath this."
+
   (let ((fns (gethash name fn-buckets))
         (pkgs (gethash name pkg-buckets)))
     (cons name (append (list (cons "" start))
@@ -1805,10 +1808,9 @@ to go back."
 		       fns
 		       children))))
 
-;; Custom imenu-create-index-function for emacs-lisp-mode, dispatching on
-;; `ilist-plus-sort-strategy' between the header-nested view (the
-;; default) and the flat by-type view.
 (defun ilist-plus-elisp-index ()
+  "Index an elisp buffer.
+This will use a custom sort strategy if specified."
   (if (eq ilist-plus-sort-strategy 'by-type)
       (ilist-plus-elisp-index-by-type)
     (ilist-plus-elisp-index-by-position)))
@@ -1820,6 +1822,7 @@ to go back."
 ;; "declaration" entry `ilist-plus-walk-object-declaration' adds for a class), so
 ;; one with no other content is still navigable.
 (defun ilist-plus-elisp-index-by-position ()
+  "Sort in order of position where the form is declared."
   (let ((raw (ilist-plus-elisp-parse-and-tag-ranges))
         sections subsections usepkg categories functions)
     (dolist (entry raw)
@@ -1886,6 +1889,7 @@ to go back."
 ;; structural device for the by-position view, not content in their own
 ;; right.
 (defun ilist-plus-elisp-index-by-type ()
+  "Index and sort by type ie variable, function etc."
   (let ((raw (ilist-plus-elisp-parse-and-tag-ranges))
         categories functions)
     (dolist (entry raw)
@@ -1926,6 +1930,7 @@ to go back."
 
 ;; Redefine the face when the theme changes.
 (defun ilist-plus--theme-change-setup (&rest _)
+  "Callback to use adjust when a theme change occurs."
   (set-face-attribute 'ilist-plus-modified-face nil
 		      :background (ilist-plus--modus-color 'bg-changed nil "yellow"))
   (when-let* ((fg (ilist-plus--hl-foreground)))
@@ -2035,6 +2040,7 @@ The symbol `unsaved' when it was not touched.")
     (advice-add 'imenu-list-smart-toggle :override #'ilist-plus-toggle)))
 
 (defun ilist-plus-mode--disable ()
+  "Turnoff ilist-plus."
   (unless (eq ilist-plus-mode--saved-mode-line-format 'unsaved)
     (setq imenu-list-mode-line-format ilist-plus-mode--saved-mode-line-format
           ilist-plus-mode--saved-mode-line-format 'unsaved))
