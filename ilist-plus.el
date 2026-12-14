@@ -526,7 +526,7 @@ visible right away instead of waiting for the next unrelated refresh."
   "A new custom face for highlighting."
   :group 'ilist-plus)
 
-;;; Tree-line rendering (`straight'/`curved' `ilist-plus-tree-style')
+;;; Tree rendering
 
 (cl-defstruct (ilist-plus--node (:constructor ilist-plus--node-create)
                                 (:copier nil))
@@ -830,6 +830,7 @@ Calculated from the start of line I+1 (i.e. *after* I's own header line
     (define-key map (kbd "g") #'ilist-plus-refresh)
     (define-key map (kbd "q") #'ilist-plus-quit-window)
     (define-key map (kbd "s") #'ilist-plus-switch-sort)
+    (define-key map (kbd "/") #'ilist-plus-complete-entry)
     map)
   "Keymap of `ilist-plus-major-mode'.")
 
@@ -1421,6 +1422,48 @@ Does nothing but print an error unless `ilist-plus-mode' is enabled."
   (interactive)
   (save-selected-window
     (ilist-plus-ret-dwim)))
+
+;;; Search
+
+(defun ilist-plus--candidates ()
+  "Alist of (NAME . LINE-INDEX) for every entry in this Ilist buffer.
+NAME is the entry's path joined with \"/\", made unique with a \" <N>\"
+suffix when several entries share a path."
+  (let ((seen (make-hash-table :test #'equal))
+        (i 0)
+        candidates)
+    (seq-doseq (node (ilist-plus--nodes))
+      (let* ((base (mapconcat #'substring-no-properties
+                              (ilist-plus--node-path node) "/"))
+             (count (puthash base (1+ (gethash base seen 0)) seen)))
+        (push (cons (if (> count 1) (format "%s <%d>" base count) base) i)
+              candidates))
+      (setq i (1+ i)))
+    (nreverse candidates)))
+
+(defun ilist-plus-complete-entry ()
+  "Read an entry with completion and move to it in the Ilist buffer.
+Folds hiding the entry are opened.  The source buffer is not touched."
+  (interactive)
+  (let* ((candidates (or (ilist-plus--candidates)
+                         (user-error "No entries")))
+         (table (lambda (string pred action)
+                  (if (eq action 'metadata)
+                      '(metadata (display-sort-function . identity)
+                                 (cycle-sort-function . identity))
+                    (complete-with-action action candidates string pred))))
+         (choice (completing-read "Entry: " table nil t))
+         (line (cdr (assoc choice candidates))))
+    (goto-char (point-min))
+    (forward-line line)
+    (let ((hidden nil))
+      (dolist (ov (overlays-at (point)))
+        (when (overlay-get ov 'ilist-plus-fold)
+          (delete-overlay ov)
+          (setq hidden t)))
+      (when hidden
+        (ilist-plus-update-fold-markers)))
+    (hl-line-highlight)))
 
 ;;; Hierarchical treesitter tree parsing
 
