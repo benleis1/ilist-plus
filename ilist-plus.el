@@ -847,7 +847,9 @@ Calculated from the start of line I+1 (i.e. *after* I's own header line
   (add-to-invisibility-spec ilist-plus--invisible-spec)
   (setq-local line-move-ignore-invisible t)
   ;; Don't show a cursor in the Ilist window when it isn't the selected window.
-  (setq-local cursor-in-non-selected-windows nil))
+  (setq-local cursor-in-non-selected-windows nil)
+  ;; A little extra space between entries.
+  (setq-local line-spacing 0.25))
 
  ;;; Autofolding
 (defvar-local ilist-plus-autofold-depth 2 "Initial depth to expand the ilist-plus window.")
