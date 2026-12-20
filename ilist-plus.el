@@ -1360,8 +1360,8 @@ The outline is built from SOURCE, or by default from the buffer shown in
   "Hide FRAME's (default: the selected frame's) Ilist."
   (let* ((frame (or frame (selected-frame)))
          (ibuf (ilist-plus--buffer frame)))
-    (when ibuf
-      (ignore-errors (quit-windows-on ibuf nil frame))
+    (when (and (frame-live-p frame) ibuf)
+      (quit-windows-on ibuf nil frame)
       (bury-buffer ibuf))
     (unless (cl-some #'ilist-plus--window (ilist-plus--buffers))
       (ilist-plus--stop-timer))))
