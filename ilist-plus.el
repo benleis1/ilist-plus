@@ -238,6 +238,12 @@ Nil means imenu positions are used as they are."
   :type 'hook
   :group 'ilist-plus)
 
+(defcustom ilist-plus-entry-spacing 0.25
+  "Padding to add between entries."
+  :type '(choise (natnum :tag "Pixels")
+		 (float :tag "Fraction of line height"))
+  :group 'ilist-plus)
+
 (defvar ilist-plus-mode-line-format nil
   "Mode-line format of the Ilist buffers. nil means build the default one.")
 
@@ -849,7 +855,7 @@ Calculated from the start of line I+1 (i.e. *after* I's own header line
   ;; Don't show a cursor in the Ilist window when it isn't the selected window.
   (setq-local cursor-in-non-selected-windows nil)
   ;; A little extra space between entries.
-  (setq-local line-spacing 0.25))
+  (setq-local line-spacing ilist-plus-entry-spacing))
 
  ;;; Autofolding
 (defvar-local ilist-plus-autofold-depth 2 "Initial depth to expand the ilist-plus window.")
