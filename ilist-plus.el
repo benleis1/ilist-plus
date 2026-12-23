@@ -244,8 +244,10 @@ Nil means imenu positions are used as they are."
 		 (float :tag "Fraction of line height"))
   :group 'ilist-plus)
 
-(defvar ilist-plus-mode-line-format nil
-  "Mode-line format of the Ilist buffers. nil means build the default one.")
+(defcustom ilist-plus-mode-line-format nil
+  "Mode-line format of the Ilist buffers. nil means build the default one."
+  :type '(choice (const :tag "Default" nil) (sexp :tag "Mode-line format"))
+  :group 'ilist-plus)
 
 (defun ilist-plus--opt (name)
   "The value of option NAME (a symbol such as `size').
@@ -416,11 +418,9 @@ Default to the current frame if FRAME isn't supplied."
   "Face for container entries at depth 3 and deeper."
   :group 'ilist-plus)
 
-(defvar ilist-plus-fixed-font (face-attribute 'default :family))
-
-;; Be care to set the font family to one with nerd fonts so the icon renders.
+;; Be care to set the font family (via this face) to one with nerd fonts so the icon renders.
 (defface ilist-plus-icon-face
-  `((t (:inherit (mode-line-buffer-id ilist-plus-face) :family ,ilist-plus-fixed-font)))
+  '((t (:inherit (mode-line-buffer-id ilist-plus-face))))
   "Face for the icon glyphs in `imenu-list-mode-line-format'."
   :group 'ilist-plus)
 
@@ -492,18 +492,6 @@ Nil when the source buffer is gone."
     "  " (:eval (ilist-plus-mode-line-sort)) "  "
     mode-line-end-spaces))
 
-(defconst ilist-plus-collapsed-marker "▶"
-  "Marker shown for a folded (hidden) entry.
-In the `classic' `ilist-plus-tree-style' it precedes the container's name;
-in `straight'/`curved' it replaces the container's own connector cell.
-Shared by all three styles.")
-
-(defconst ilist-plus-expanded-marker "▼"
-  "Marker shown before an unfolded (visible) entry.
-In the `classic' `ilist-plus-tree-style'. `straight'/`curved' show no
-marker at all when expanded. The tree lines already convey the
-structure.")
-
 (defun ilist-plus--set-tree-style (symbol value)
   "`:set' function for SYMBOL and VALUE with `ilist-plus-tree-style'.
 Applies VALUE, then redraws every *IListPlus[N]* buffer so the change is
@@ -523,6 +511,24 @@ visible right away instead of waiting for the next unrelated refresh."
   :type '(choice (const :tag "Classic (indent)" classic)
                  (const :tag "Straight tree lines" straight)
                  (const :tag "Curved tree lines" curved))
+  :set #'ilist-plus--set-tree-style
+  :group 'ilist-plus)
+
+(defcustom ilist-plus-collapsed-marker "▶"
+  "Marker shown for a folded (hidden) entry.
+In the `classic' `ilist-plus-tree-style' it precedes the container's name;
+in `straight'/`curved' it replaces the container's own connector cell.
+Shared by all three styles."
+  :type 'string
+  :set #'ilist-plus--set-tree-style
+  :group 'ilist-plus)
+
+(defcustom ilist-plus-expanded-marker "▼"
+  "Marker shown before an unfolded (visible) entry.
+In the `classic' `ilist-plus-tree-style'. `straight'/`curved' show no
+marker at all when expanded. The tree lines already convey the
+structure."
+  :type 'string
   :set #'ilist-plus--set-tree-style
   :group 'ilist-plus)
 
@@ -858,7 +864,12 @@ Calculated from the start of line I+1 (i.e. *after* I's own header line
   (setq-local line-spacing ilist-plus-entry-spacing))
 
  ;;; Autofolding
-(defvar-local ilist-plus-autofold-depth 2 "Initial depth to expand the ilist-plus window.")
+(defcustom ilist-plus-autofold-depth 2
+  "Initial depth to expand the ilist-plus window.
+Buffer-local when set, so it can differ per source buffer or major mode."
+  :type 'natnum
+  :local t
+  :group 'ilist-plus)
 
 ;; Track whether we've shown this buffer's imenu-list at least once, and
 ;; if so, which containers were folded the last time we looked. Both
