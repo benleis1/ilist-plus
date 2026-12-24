@@ -156,6 +156,9 @@
 (declare-function eglot-range-region "eglot")
 (declare-function eglot-managed-p "eglot")
 
+;; Loaded on first use so treesit is only pulled in when the indexer is wanted.
+(autoload 'ilist-plus-java-ts-index "ilist-plus-treesit" nil t)
+
 (defvar ilist-plus-mode)
 (defvar imenu-list-mode-line-format)
 (defvar ilist-plus-sort-strategy)
@@ -235,6 +238,16 @@ Nil means imenu positions are used as they are."
 
 (defcustom ilist-plus-update-hook nil
   "Hook run, with the source buffer current, after an Ilist buffer is updated."
+  :type 'hook
+  :group 'ilist-plus)
+
+(defcustom ilist-plus-open-hook nil
+  "Hook run, with the Ilist buffer current, after an Ilist is shown."
+  :type 'hook
+  :group 'ilist-plus)
+
+(defcustom ilist-plus-close-hook nil
+  "Hook run, with the Ilist buffer current, after an Ilist is hidden."
   :type 'hook
   :group 'ilist-plus)
 
@@ -1371,7 +1384,9 @@ The outline is built from SOURCE, or by default from the buffer shown in
     (if (ilist-plus--opt 'focus-after-activation)
         (pop-to-buffer ibuf (ilist-plus--display-action))
       (display-buffer ibuf (ilist-plus--display-action)))
-    (ilist-plus-update t (selected-frame) source)))
+    (ilist-plus-update t (selected-frame) source)
+    (with-current-buffer ibuf
+      (ilist-plus--run-hooks 'open-hook))))
 
 (defun ilist-plus--close (&optional frame)
   "Hide FRAME's (default: the selected frame's) Ilist."
@@ -1379,7 +1394,9 @@ The outline is built from SOURCE, or by default from the buffer shown in
          (ibuf (ilist-plus--buffer frame)))
     (when (and (frame-live-p frame) ibuf)
       (quit-windows-on ibuf nil frame)
-      (bury-buffer ibuf))
+      (bury-buffer ibuf)
+      (with-current-buffer ibuf
+        (ilist-plus--run-hooks 'close-hook)))
     (unless (cl-some #'ilist-plus--window (ilist-plus--buffers))
       (ilist-plus--stop-timer))))
 
@@ -1484,38 +1501,7 @@ Folds hiding the entry are opened.  The source buffer is not touched."
         (ilist-plus-update-fold-markers)))
     (hl-line-highlight)))
 
-;;; Hierarchical treesitter tree parsing
-
-;; Generate a marker for the given node
-;; This can only be done while in the buffer
-(defun ilist-plus-make-marker (buffer point)
-  "Make a marker at the given POINT in the BUFFER."
-  (with-current-buffer buffer
-    (copy-marker point)))
-
-;; treesit is built in post version 29.
-(require 'treesit)
-
-(defun ilist-plus-get-def-name (node)
-  "Return the treesitter NODE name."
-  (treesit-node-text
-   (treesit-node-child-by-field-name node "name") t))
-
-(defun ilist-plus-get-field-name (node)
-  "Treesitter NODE name function for class fields."
-  (treesit-node-text
-   (treesit-node-child-by-field-name (treesit-node-child-by-field-name node "declarator") "name") t))
-
-(defun ilist-plus-leaf (node buffer name-func)
-  "Simple wrapper to make an imenu leaf from a treesitter NODE.
-BUFFER supplies the buffer the node is from and NAME-FUNC is a mapping
-functor like `ilist-plus-get-field-name'."
-  (cons (funcall name-func node)
-        (ilist-plus-make-marker buffer (treesit-node-start node))))
-
-(defun ilist-plus-compare (left right)
-  "Compare two imenu nodes LEFT and RIGHT."
-  (string-lessp (car left) (car right)))
+;;; Sorting
 
 ;; Buffer-local sort/grouping strategy, set via `ilist-plus-switch-sort' and
 ;; multiplexed on by `ilist-plus-sort-advice' and, for the elisp indexer,
@@ -1618,90 +1604,6 @@ For use in the mode-line."
            (current (or (buffer-local-value 'ilist-plus-sort-strategy src) 'position)))
       (ilist-plus-switch-sort (or (cadr (memq current choices)) (car choices))))))
 
-;; Guard the java-ts indexer and its helpers the same way as the treesit
-;; node-name helpers above: only defined when `treesit' is available.
-(when (require 'treesit nil t)
-
-  ;; Sort a list of imenu nodes
-  (defun ilist-plus-sort (seq)
-    (sort seq 'ilist-plus-compare))
-
-  ;; Walk the parent node class of an interface, class or enum and
-  ;; construct a list of all fields, constructors and methods.
-  ;; Recursion occurs when there is an inner class.
-  ;; predeclare so byte compiling is happy.
-  (declare-function ilist-plus-walk-object-declaration "ilist-plus.el")
-  (defun ilist-plus-walk-object-declaration (classnode buffer)
-    (let ((constructors ())
-          (fields ())
-          (methods ())
-          (inner-classes ())
-          (result ())
-          (orderfn (if (eq ilist-plus-sort-strategy 'alphabetical) 'ilist-plus-sort 'reverse)))
-      (dolist (node (treesit-node-children classnode))
-        (progn
-          (cond ((equal (treesit-node-type node) "constructor_declaration")
-                 (push (ilist-plus-leaf node buffer 'ilist-plus-get-def-name) constructors))
-
-                ((equal (treesit-node-type node) "method_declaration")
-                 (push (ilist-plus-leaf node buffer 'ilist-plus-get-def-name) methods))
-
-                ((equal (treesit-node-type node) "class_declaration")
-                 (let* ((body (treesit-node-child-by-field-name node "body"))
-                        (classname (ilist-plus-get-def-name node))
-			(subleafs (cons (cons "declaration" (ilist-plus-make-marker buffer (treesit-node-start node)))
-					(ilist-plus-walk-object-declaration body buffer))))
-
-                   (push (cons classname subleafs) inner-classes)))
-
-                ((equal (treesit-node-type node) "field_declaration")
-                 (push (ilist-plus-leaf node buffer 'ilist-plus-get-field-name) fields)))))
-
-      (when inner-classes (push (cons "Inner Classes" (funcall orderfn inner-classes)) result))
-      (when methods (push (cons "Methods" (funcall orderfn methods)) result))
-      (when fields (push (cons "Fields" (funcall orderfn fields)) result))
-      (when constructors (push (cons "Constructors" (funcall orderfn constructors)) result))
-      ;; final value
-      result))
-
-  ;; Main routine that walks top level of the grammar tree and constructs imenu nodes
-  ;; to turn on - (setq imenu-create-index-function 'ilist-plus-java-ts-index)
-  (defun ilist-plus-java-ts-index (&optional buffer)
-    (interactive)
-    (unless buffer (setq buffer (current-buffer)))
-    (with-current-buffer (if buffer (get-buffer buffer) (current-buffer))
-      (let ((classes '())
-            (interfaces '())
-            (enums '())
-            (subresults '())
-            (result '()))
-
-        (dolist (node (treesit-node-children (treesit-buffer-root-node)))
-          (let ((type (treesit-node-type node)))
-            (when (or (equal type "class_declaration")
-                      (equal type "interface_declaration")
-                      (equal type "enum_declaration"))
-              (let* ((body (treesit-node-child-by-field-name node "body"))
-                     (subleafs  (when body (ilist-plus-walk-object-declaration body buffer)))
-                     (objectname (ilist-plus-get-def-name node))
-                     (object-start (treesit-node-start node)))
-
-                (push (cons "declaration" (ilist-plus-make-marker buffer object-start)) subleafs)
-                (unless (assoc type subresults) (push (cons type nil) subresults))
-                (push (cons objectname subleafs) (cdr (assoc type subresults)))
-
-                (cond ((equal type "class_declaration")
-                       (push (cons objectname subleafs) classes))
-                      ((equal type "enum_declaration")
-                       (push (cons objectname subleafs) enums))
-                      ((equal type "interface_declaration")
-                       (push (cons objectname subleafs) interfaces)))))))
-
-        (when enums (push (cons "Enums" (reverse enums)) result))
-        (when (assoc "class_declaration" subresults)
-          (push (cons "Classes" (reverse (cdr (assoc "class_declaration" subresults)))) result))
-        (when interfaces (push (cons "Interfaces" (reverse interfaces)) result))
-        result))))
 
 ;;; Elisp custom header handling
 
