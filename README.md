@@ -1,5 +1,17 @@
 # ilist-plus
 
+Copyright (C) 2026 Benjamin Leis
+
+SPDX-License-Identifier: MIT
+
+Author: Benjamin Leis <benleis1@gmail.com>
+Maintainer: Benjamin Leis <benleis1@gmail.com>
+Assisted-by: Claude:Opus
+Version: 1.0.0
+Package-Requires: ((emacs "31.1"))
+Keywords: convenience outlines tools
+URL: https://github.com/benleis1/ilist-plus
+
 # Commentary:
 
 ```
@@ -12,40 +24,25 @@ oooo   888  oooo   .oooo.o .o888oo     88
 o888o o888o o888o 8""888P'   "888"     88
 ```
 
-Copyright (C) 2026 Benjamin Leis
-
-SPDX-License-Identifier: MIT
-
-Author:  Benjamin Leis <benleis1@gmail.com>
-
-Maintainer: Benjamin Leis <benleis1@gmail.com>
-
-Version: 0.0.3
-
-Package-Requires: ((emacs "29") (diff-hl "20260830.1400"))
-
-Keywords: convenience outlines tools
-
-URL: https://github.com/benleis1/ilist-plus
-
-**BETA release**
-
 This package inspired by Emac's imenu-list provides a richer outline sidebar.
-It adds hierarchical folding, sorting, Git modification indicators, improved styling and better
-indexing for elisp, org and treesitter java. If you use imenu-list to navigate large files,
-ilist-plus make the outline substantially more informative and interactive. Stock imenu-list
-gives you a flat, ordered by position index; these extensions turn it into a more dynamic outline
-by leveraging hierarchy and folding strategies, so the side window tracks where you are and how
-deep you are without extra effort.
+It adds hierarchical folding, sorting, Git modification indicators, improved
+styling and better indexing for elisp, org and treesitter java. For
+navigating large files, ilist-plus make the outline substantially more
+informative and interactive. Stock imenu-list gives you a flat, ordered by
+position index; this package turns it into a more dynamic outline by
+leveraging hierarchy and folding strategies, so the side window tracks where
+you are and how deep you are without extra effort.
 
 ## Samples
 ![Before - with just imenu-ilist](./before.png)
    This shows what imenu-list looks like by itself.
 
-![After - with ilist-plus](./after.png) This shows what ilist-plus changes immediately. Note: the
-   new hierarchy based on the elisp header comments and autofolding.
+![After - with ilist-plus](./after.png) This shows what ilist-plus changes
+   immediately. Note: the new hierarchy based on the elisp header comments
+   and autofolding.
 
-![More Details](./demo3.png) One of the ascii tree styles and some additional feature callouts.
+![More Details](./demo3.png) One of the ascii tree styles and some additional
+!feature callouts.
 
 ![Folding Behavior](./demo2.gif)
    The dynamic folding behavior.
@@ -55,25 +52,33 @@ deep you are without extra effort.
 * menu entry sorting (alphabetical/postion etc.)
 * custom mode-line formatting
 * a new face for highlighting the current location
-* default autofolding levels. For example: autofold every node deeper than 2 levels on initial open.
+* default autofolding levels. For example: autofold every node deeper than 2
+* levels on initial open.
 * auto unfolding for the current node the cursor is located at.
 
 ## Semantics
 * Integration with diff-hl to visually show which entries are modified.
-* Expanded hierarchical indexing for elisp that parse header/subheader comments and organize based on that.
+* Expanded hierarchical indexing for elisp that parse header/subheader
+* comments and organize based on that.
 * Expanded hierarchical indexing for treesitter java mode
 * perf optimization for org mode.
 
 ## Requirements
-1. Recommended: modus-themes loaded with a theme active — modus-themes-get-color-value is called
-   at defface time for ilist-plus-hl-face and ilist-plus-modified-face.
-2. Recommended: a fg-hl-imenu entry in modus-themes-common-palette-overrides — without it the
-     highlight face has no foreground color.
-3. diff-hl package + global-diff-hl-mode enabled, for the VC-modified highlighting to work
+1. Recommended: modus-themes loaded with a theme active —
+modus-themes-get-color-value is called at defface time for ilist-plus-hl-face
+and ilist-plus-modified-face.
+
+2. Recommended: a fg-hl-imenu entry in modus-themes-common-palette-overrides
+     — without it the highlight face falls back to the `highlight' face.
+
+3. Optional: diff-hl package + global-diff-hl-mode enabled, for the
+VC-modified highlighting to work
 
 ## Backwards Compatibility
-* The lastest implementation no longer extends imenu-list and instead fully replaces it.
-* To keep an existing imenu-list configuration, see `ilist-plus-imenu-list-compat`.
+* The lastest implementation no longer extends imenu-list and instead fully
+* replaces it.
+* To keep an existing imenu-list configuration, see
+* `ilist-plus-imenu-list-compat`.
 
 ## Installing
 1. Install this package using `use-package`
@@ -86,8 +91,8 @@ deep you are without extra effort.
 ```
 (ilist-plus-mode 1)
 ```
-3. Hookup the elisp and/or java indexers (ilist-plus-elisp-index and ilist-plus-java-ts-index)
-  in a hook with a default autofold depth.
+3. Hookup the elisp and/or java indexers (ilist-plus-elisp-index and
+  ilist-plus-java-ts-index) in a hook with a default autofold depth.
 
 ```
 (add-hook 'emacs-lisp-mode-hook
@@ -95,27 +100,34 @@ deep you are without extra effort.
             	      (setq-local ilist-plus-autofold-depth 2)
                    (setq-local imenu-create-index-function 'ilist-plus-elisp-index)))
 ```
-4. Enable `ilist-plus-mode`, then turn on the side window by calling `ilist-plus-toggle`. Every frame has its own outline buffer,
-   `*IListPlus[N]*`, that tracks, folds and toggles independently of the other frames.
+4. Enable `ilist-plus-mode`, then turn on the side window by calling
+`ilist-plus-toggle`. Every frame has its own outline buffer,
+   `*IListPlus[N]*`, that tracks, folds and toggles independently of the
+   other frames.
 
 ## Customization
 * The tree style is set via the custom variable `ilist-plus-tree-style`.
 * Window and update behavior: `ilist-plus-position`, `ilist-plus-size`,
-  `ilist-plus-focus-after-activation`, `ilist-plus-auto-resize`, `ilist-plus-update-current-entry`,
-  `ilist-plus-auto-update`, `ilist-plus-idle-update-delay`, `ilist-plus-after-jump-hook` and
+  `ilist-plus-focus-after-activation`, `ilist-plus-auto-resize`,
+  `ilist-plus-update-current-entry`,
+  `ilist-plus-auto-update`, `ilist-plus-idle-update-delay`,
+  `ilist-plus-after-jump-hook` and
   `ilist-plus-update-hook`.
-* Set `ilist-plus-imenu-list-compat` to non-nil to have ilist-plus read the matching `imenu-list-*`
-  options (and hooks, and the `imenu-list` entry faces) when they are defined. Off by default.
-* Set fg-hl-imenu to some color in a modus palette override to set the foreground color for the current
-entry
+* Set `ilist-plus-imenu-list-compat` to non-nil to have ilist-plus read the
+  matching `imenu-list-*` options (and hooks, and the `imenu-list` entry
+  faces) when they are defined. Off by default.
+
+* Set fg-hl-imenu to some color in a modus palette override to set the
+foreground color for the current entry
 
 
 ## Key bindings
-Bindings active in the `*IListPlus[N]*` buffers (`ilist-plus-major-mode-map`). Rows marked `*` are
-bindings that stock imenu-list does not have.
+Bindings active in the `*IListPlus[N]*` buffers
+(`ilist-plus-major-mode-map`). Rows marked `*` are bindings that stock
+imenu-list does not have.
 
-| Key              | Command                      | Description                                          |
-|------------------|-------------------------------|-------------------------------------------------------|
+| Key              | Command                      | Description   |
+|------------------|------------------------------|---------------|
 | `RET` / `mouse-2`| `ilist-plus-ret-dwim`        | Jump to the entry at point                            |
 | `SPC`            | `ilist-plus-display-dwim`    | Display the entry without leaving the Ilist buffer    |
 | `TAB` *          | `ilist-plus-toggle-at-point` | Toggle fold/unfold of the entry at point               |
@@ -162,12 +174,13 @@ bindings that stock imenu-list does not have.
   - [ilist-plus--current-ibuf](#ilist-plus--current-ibuf)
   - [ilist-plus--window](#ilist-plus--window)
   - [ilist-plus--modus-color](#ilist-plus--modus-color)
-  - [ilist-plus--hl-foreground](#ilist-plus--hl-foreground)
+  - [ilist-plus--hl-attributes](#ilist-plus--hl-attributes)
   - [ilist-plus-mode-line-icon](#ilist-plus-mode-line-icon)
   - [ilist-plus-mode-line-sort](#ilist-plus-mode-line-sort)
+  - [ilist-plus-mode-line-label](#ilist-plus-mode-line-label)
   - [ilist-plus--build-mode-line-format](#ilist-plus--build-mode-line-format)
   - [ilist-plus--set-tree-style](#ilist-plus--set-tree-style)
-- [Tree-line rendering (`straight'/`curved' `ilist-plus-tree-style')](#tree-line-rendering-straightcurved-ilist-plus-tree-style)
+- [Tree rendering](#tree-rendering)
   - [ilist-plus--node-level](#ilist-plus--node-level)
   - [ilist-plus--build-nodes](#ilist-plus--build-nodes)
   - [ilist-plus--nodes](#ilist-plus--nodes)
@@ -199,12 +212,12 @@ bindings that stock imenu-list does not have.
   - [ilist-plus--unfold-path](#ilist-plus--unfold-path)
   - [ilist-plus--record-folded-paths](#ilist-plus--record-folded-paths)
   - [ilist-plus--restore-folded-paths](#ilist-plus--restore-folded-paths)
-  - [ilist-plus-fold-below-depth-once](#ilist-plus-fold-below-depth-once)
+  - [ilist-plus--fold-initially](#ilist-plus--fold-initially)
+  - [ilist-plus--sync-folds](#ilist-plus--sync-folds)
   - [ilist-plus--relocate-hidden-highlight](#ilist-plus--relocate-hidden-highlight)
   - [ilist-plus-fold-children](#ilist-plus-fold-children)
   - [ilist-plus-toggle-at-point](#ilist-plus-toggle-at-point)
   - [ilist-plus-toggle-fold-all](#ilist-plus-toggle-fold-all)
-  - [ilist-plus--rebind-buttons](#ilist-plus--rebind-buttons)
   - [ilist-plus-reset-fold-state](#ilist-plus-reset-fold-state)
   - [ilist-plus--live-sources](#ilist-plus--live-sources)
 - [Updating](#updating)
@@ -226,9 +239,9 @@ bindings that stock imenu-list does not have.
   - [ilist-plus--stop-timer](#ilist-plus--stop-timer)
   - [ilist-plus--update-all](#ilist-plus--update-all)
   - [ilist-plus--start-timer](#ilist-plus--start-timer)
+  - [ilist-plus--restart-timer-maybe](#ilist-plus--restart-timer-maybe)
 - [Display and toggle](#display-and-toggle)
-  - [ilist-plus--split-size](#ilist-plus--split-size)
-  - [ilist-plus--display-buffer](#ilist-plus--display-buffer)
+  - [ilist-plus--display-action](#ilist-plus--display-action)
   - [ilist-plus--open](#ilist-plus--open)
   - [ilist-plus--close](#ilist-plus--close)
   - [ilist-plus-toggle](#ilist-plus-toggle)
@@ -239,12 +252,10 @@ bindings that stock imenu-list does not have.
   - [ilist-plus-goto-entry](#ilist-plus-goto-entry)
   - [ilist-plus-ret-dwim](#ilist-plus-ret-dwim)
   - [ilist-plus-display-dwim](#ilist-plus-display-dwim)
-- [Hierarchical treesitter tree parsing](#hierarchical-treesitter-tree-parsing)
-  - [ilist-plus-make-marker](#ilist-plus-make-marker)
-  - [ilist-plus-get-def-name](#ilist-plus-get-def-name)
-  - [ilist-plus-get-field-name](#ilist-plus-get-field-name)
-  - [ilist-plus-leaf](#ilist-plus-leaf)
-  - [ilist-plus-compare](#ilist-plus-compare)
+- [Search](#search)
+  - [ilist-plus--candidates](#ilist-plus--candidates)
+  - [ilist-plus-search-for-entry](#ilist-plus-search-for-entry)
+- [Sorting](#sorting)
   - [ilist-plus-current-sort](#ilist-plus-current-sort)
   - [ilist-plus-sort-advice](#ilist-plus-sort-advice)
   - [ilist-plus-sort-alphabetically](#ilist-plus-sort-alphabetically)
@@ -277,8 +288,9 @@ bindings that stock imenu-list does not have.
 
 <!-- markdown-toc end -->
 
-ilist-plus renders and tracks its own outline buffers (one `*IListPlus[N]*' per frame). See
-`ilist-plus-imenu-list-compat' to reuse an existing imenu-list configuration.
+ilist-plus renders and tracks its own outline buffers (one `*IListPlus[N]*'
+per frame). See `ilist-plus-imenu-list-compat' to reuse an existing
+imenu-list configuration.
 ```
 (require 'imenu)
 (require 'cl-lib)
@@ -288,16 +300,14 @@ ilist-plus renders and tracks its own outline buffers (one `*IListPlus[N]*' per 
 pre-declarations
 
 ```
-(declare-function treesit-node-children treesit.el)
-(declare-function treesit-node-text treesit.el)
-(declare-function treesit-buffer-root-node treesit.el)
-(declare-function imenu--subalist-p imenu.el)
-(declare-function imenu--generic-function imenu.el)
-(declare-function eglot--lsp-position-to-point "eglot")
+(declare-function eglot-range-region "eglot")
 (declare-function eglot-managed-p "eglot")
-(declare-function window--display-buffer window.el)
+```
 
-(defvar imenu--index-alist)
+Loaded on first use so treesit is only pulled in when the indexer is wanted.
+```
+(autoload 'ilist-plus-java-ts-index "ilist-plus-treesit" nil t)
+
 (defvar ilist-plus-mode)
 (defvar imenu-list-mode-line-format)
 (defvar ilist-plus-sort-strategy)
@@ -312,7 +322,7 @@ pre-declarations
 
 # Options
 
-Because this package originally extended imenu-list and now has decoupled provide a compat layer
+Because this package originally extended imenu-list and now has decoupled, provide a compat layer
 for migration.
 ```
 (defcustom ilist-plus-imenu-list-compat nil
@@ -338,7 +348,7 @@ variable whenever that variable is bound, in preference to the
   :type 'number
   :group 'ilist-plus)
 
-(defcustom ilist-plus-focus-after-activation t
+(defcustom ilist-plus-focus-after-activation nil
   "Non-nil to select the Ilist window when it is opened."
   :type 'boolean
   :group 'ilist-plus)
@@ -384,8 +394,26 @@ Nil means imenu positions are used as they are."
   :type 'hook
   :group 'ilist-plus)
 
-(defvar ilist-plus-mode-line-format nil
-  "Mode-line format of the Ilist buffers. nil means build the default one.")
+(defcustom ilist-plus-open-hook nil
+  "Hook run, with the Ilist buffer current, after an Ilist is shown."
+  :type 'hook
+  :group 'ilist-plus)
+
+(defcustom ilist-plus-close-hook nil
+  "Hook run, with the Ilist buffer current, after an Ilist is hidden."
+  :type 'hook
+  :group 'ilist-plus)
+
+(defcustom ilist-plus-entry-spacing 0.25
+  "Padding to add between entries."
+  :type '(choise (natnum :tag "Pixels")
+		 (float :tag "Fraction of line height"))
+  :group 'ilist-plus)
+
+(defcustom ilist-plus-mode-line-format nil
+  "Mode-line format of the Ilist buffers. nil means build the default one."
+  :type '(choice (const :tag "Default" nil) (sexp :tag "Mode-line format"))
+  :group 'ilist-plus)
 ```
 
 ## ilist-plus--opt
@@ -573,8 +601,7 @@ Default to the current frame if FRAME isn't supplied."
   (get-buffer-window ibuf t))
 ```
 
-Faces for the outline entries, by depth (depth 3 and deeper share one).  Containers are bold
-without underlining.
+Faces for the outline entries, by depth (depth 3 and deeper share one).  Containers are bold.
 ```
 (defface ilist-plus-face
   '((t))
@@ -629,14 +656,12 @@ without underlining.
   '((t :inherit ilist-plus-entry-face-3 :weight bold))
   "Face for container entries at depth 3 and deeper."
   :group 'ilist-plus)
-
-(defvar ilist-plus-fixed-font (face-attribute 'default :family))
 ```
 
-Be care to set the font family to one with nerd fonts so the icon renders.
+Be care to set the font family (via this face) to one with nerd fonts so the icon renders.
 ```
 (defface ilist-plus-icon-face
-  `((t (:inherit (mode-line-buffer-id ilist-plus-face) :family ,ilist-plus-fixed-font)))
+  '((t (:inherit (mode-line-buffer-id ilist-plus-face))))
   "Face for the icon glyphs in `imenu-list-mode-line-format'."
   :group 'ilist-plus)
 ```
@@ -655,14 +680,19 @@ evaluates this at package-load time, not lazily.
     (or fallback "black")))
 ```
 
-## ilist-plus--hl-foreground
->Foreground for `ilist-plus-hl-face': modus `fg-hl-imenu', else nil.
+## ilist-plus--hl-attributes
+>Attributes for `ilist-plus-hl-face'.
+Use modus `fg-hl-imenu' as the foreground, else inherit from `highlight'.
 
 ```
-(defun ilist-plus--hl-foreground ()
-  "Foreground for `ilist-plus-hl-face': modus `fg-hl-imenu', else nil."
-  (and (fboundp 'modus-themes-get-color-value)
-       (modus-themes-get-color-value 'fg-hl-imenu t)))
+(defun ilist-plus--hl-attributes ()
+  "Attributes for `ilist-plus-hl-face'.
+Use modus `fg-hl-imenu' as the foreground, else inherit from `highlight'."
+  (let ((fg (and (fboundp 'modus-themes-get-color-value)
+                 (modus-themes-get-color-value 'fg-hl-imenu t))))
+    (if (stringp fg)
+        (list :inherit 'ilist-plus-face :foreground fg :weight 'bold)
+      (list :inherit '(highlight ilist-plus-face) :foreground 'unspecified :weight 'bold))))
 ```
 
 `mode-line-highlight' usually draws a box, which adds pixels around the hovered text and shifts
@@ -711,6 +741,20 @@ Nil when the source buffer is gone."
 		'local-map ilist-plus-sort-map)))
 ```
 
+## ilist-plus-mode-line-label
+>Icon, source buffer name and sort indicator of the current Ilist buffer.
+Nil when the source buffer is gone.
+
+```
+(defun ilist-plus-mode-line-label ()
+  "Icon, source buffer name and sort indicator of the current Ilist buffer.
+Nil when the source buffer is gone."
+  (when (buffer-live-p ilist-plus--source)
+    (concat (ilist-plus-mode-line-icon) " "
+            (propertize (buffer-name ilist-plus--source) 'face 'mode-line-buffer-id)
+            "  " (ilist-plus-mode-line-sort))))
+```
+
 ## ilist-plus--build-mode-line-format
 >Build the Ilist mode-line format, with KEY-MAP on all but the sort indicator.
 
@@ -727,18 +771,6 @@ Nil when the source buffer is gone."
      local-map ,(or key-map ilist-plus-default-key-map))
     "  " (:eval (ilist-plus-mode-line-sort)) "  "
     mode-line-end-spaces))
-
-(defconst ilist-plus-collapsed-marker "▶"
-  "Marker shown for a folded (hidden) entry.
-In the `classic' `ilist-plus-tree-style' it precedes the container's name;
-in `straight'/`curved' it replaces the container's own connector cell.
-Shared by all three styles.")
-
-(defconst ilist-plus-expanded-marker "▼"
-  "Marker shown before an unfolded (visible) entry.
-In the `classic' `ilist-plus-tree-style'. `straight'/`curved' show no
-marker at all when expanded -- the tree lines already convey the
-structure.")
 ```
 
 ## ilist-plus--set-tree-style
@@ -768,28 +800,35 @@ visible right away instead of waiting for the next unrelated refresh."
                  (const :tag "Curved tree lines" curved))
   :set #'ilist-plus--set-tree-style
   :group 'ilist-plus)
+
+(defcustom ilist-plus-collapsed-marker "▶"
+  "Marker shown for a folded (hidden) entry.
+In the `classic' `ilist-plus-tree-style' it precedes the container's name;
+in `straight'/`curved' it replaces the container's own connector cell.
+Shared by all three styles."
+  :type 'string
+  :set #'ilist-plus--set-tree-style
+  :group 'ilist-plus)
+
+(defcustom ilist-plus-expanded-marker "▼"
+  "Marker shown before an unfolded (visible) entry.
+In the `classic' `ilist-plus-tree-style'. `straight'/`curved' show no
+marker at all when expanded. The tree lines already convey the
+structure."
+  :type 'string
+  :set #'ilist-plus--set-tree-style
+  :group 'ilist-plus)
 ```
 
 I need a more visible highlight for the current block
 ```
 (defface ilist-plus-hl-face
-  `((t (:inherit ilist-plus-face :foreground ,(ilist-plus--hl-foreground) :weight bold)))
+  `((t ,(ilist-plus--hl-attributes)))
   "A new custom face for highlighting."
   :group 'ilist-plus)
 ```
 
-# Tree-line rendering (`straight'/`curved' `ilist-plus-tree-style')
-
-`imenu-list-insert-entries' (advised below, `classic' style
-untouched) builds each line as: an ancestor-guide prefix (one
-3-char cell per ancestor level -- "│  " if that ancestor has later
-siblings, "   " if it was the last child), then, for entries below
-the root, a 3-char branch cell ("├─ "/"└─ " or "╰─ " when curved).
-A container's own branch cell is tagged with the `ilist-plus-fold-marker' text
-property so `ilist-plus--set-marker-at-point' can find and replace
-it with `ilist-plus-collapsed-marker' once the container is
-folded, without ever changing the line's length -- folding only
-ever toggles a `display' override on that fixed-width span.
+# Tree rendering
 
 ```
 (cl-defstruct (ilist-plus--node (:constructor ilist-plus--node-create)
@@ -981,6 +1020,16 @@ when they exist, so their customizations carry over."
   (ilist-plus-toggle-at-point))
 ```
 
+I want tab to fold/unfold rather than move to the next entry.
+```
+(defvar ilist-plus-button-keymap
+  (let ((map (make-sparse-keymap)))
+    (set-keymap-parent map button-map)
+    (define-key map (kbd "TAB") #'ilist-plus-toggle-at-point)
+    map)
+  "TAB toggles folding instead of navigating between buttons.")
+```
+
 ## ilist-plus--depth-string
 >Indentation prefix for an entry at DEPTH in the `classic' style.
 
@@ -1004,11 +1053,13 @@ when they exist, so their customizations carry over."
                        'face (ilist-plus--get-face depth t)
                        'help-echo (format "Toggle: %s" (car entry))
                        'follow-link t
+                       'keymap ilist-plus-button-keymap
                        'action #'ilist-plus--action-toggle)
       (insert-button (format "%s" (car entry))
                      'face (ilist-plus--get-face depth nil)
                      'help-echo (format "Go to: %s" (car entry))
                      'follow-link t
+                     'keymap ilist-plus-button-keymap
                      'action #'ilist-plus--action-goto-entry))
     (insert "\n")))
 ```
@@ -1019,8 +1070,7 @@ STYLE is `straight' or `curved'.
 
 For a container, its own connector cell is part of the button's label,
 not text inserted ahead of it, so a click anywhere on the connector
-toggles the fold, the same as clicking the marker does in
-`classic' style.  A leaf's branch cell stays outside its button,
+toggles the fold.  A leaf's branch cell stays outside its button,
 matching `classic', where the indentation ahead of a leaf's name is
 likewise unclickable.
 
@@ -1031,8 +1081,7 @@ STYLE is `straight' or `curved'.
 
 For a container, its own connector cell is part of the button's label,
 not text inserted ahead of it, so a click anywhere on the connector
-toggles the fold, the same as clicking the marker does in
-`classic' style.  A leaf's branch cell stays outside its button,
+toggles the fold.  A leaf's branch cell stays outside its button,
 matching `classic', where the indentation ahead of a leaf's name is
 likewise unclickable."
   (let ((entry (ilist-plus--node-entry node))
@@ -1049,6 +1098,7 @@ likewise unclickable."
                          'face (ilist-plus--get-face depth t)
                          'help-echo (format "Toggle: %s" (car entry))
                          'follow-link t
+                         'keymap ilist-plus-button-keymap
                          'action #'ilist-plus--action-toggle)
           (when (> (length connector) 0)
             (put-text-property btn-beg (+ btn-beg (length connector))
@@ -1059,6 +1109,7 @@ likewise unclickable."
                      'face (ilist-plus--get-face depth nil)
                      'help-echo (format "Go to: %s" (car entry))
                      'follow-link t
+                     'keymap ilist-plus-button-keymap
                      'action #'ilist-plus--action-goto-entry))
     (insert "\n")))
 ```
@@ -1113,7 +1164,6 @@ likewise unclickable."
 (defun ilist-plus-update-fold-markers (&optional buffer)
   "Update every foldable entry's marker in BUFFER."
   (with-current-buffer (or buffer (ilist-plus--current-ibuf))
-    (ilist-plus--rebind-buttons)
     (save-excursion
       (goto-char (point-min))
       (while (not (eobp))
@@ -1122,9 +1172,8 @@ likewise unclickable."
 ```
 
 # Direct, hideshow-free folding.
-Emacs 31 rewrote hideshow.el, and its new engine has a reproducible
-bug where hiding several blocks within one command silently fails
-partway through, with no error -- confirmed across every hideshow
+Added since Emacs 31 rewrote hideshow.el, and its new engine has a reproducible bug where hiding
+several blocks within one command silently fails partway through.
 ```
 (defvar ilist-plus--invisible-spec 'ilist-plus-fold
   "Symbol used as the `invisible' overlay property for folded *Ilist* blocks.")
@@ -1221,6 +1270,7 @@ Calculated from the start of line I+1 (i.e. *after* I's own header line
     (define-key map (kbd "g") #'ilist-plus-refresh)
     (define-key map (kbd "q") #'ilist-plus-quit-window)
     (define-key map (kbd "s") #'ilist-plus-switch-sort)
+    (define-key map (kbd "/") #'ilist-plus-search-for-entry)
     map)
   "Keymap of `ilist-plus-major-mode'.")
 
@@ -1237,16 +1287,23 @@ Calculated from the start of line I+1 (i.e. *after* I's own header line
   (add-to-invisibility-spec ilist-plus--invisible-spec)
   (setq-local line-move-ignore-invisible t)
   ;; Don't show a cursor in the Ilist window when it isn't the selected window.
-  (setq-local cursor-in-non-selected-windows nil))
+  (setq-local cursor-in-non-selected-windows nil)
+  ;; A little extra space between entries.
+  (setq-local line-spacing ilist-plus-entry-spacing))
 ```
 
  Autofolding
 ```
-(defvar-local ilist-plus-autofold-depth 2 "Initial depth to expand the ilist-plus window.")
+(defcustom ilist-plus-autofold-depth 2
+  "Initial depth to expand the ilist-plus window.
+Buffer-local when set, so it can differ per source buffer or major mode."
+  :type 'natnum
+  :local t
+  :group 'ilist-plus)
 ```
 
 Track whether we've shown this buffer's imenu-list at least once, and
-if so, which containers were folded the last time we looked -- both
+if so, which containers were folded the last time we looked. Both
 are buffer-local to the *source* buffer (not the shared *Ilist*
 buffer), so each buffer remembers its own fold state independently.
 ```
@@ -1338,17 +1395,11 @@ Used by the fold commands to make a targeted, incremental edit to the
 ```
 
 ## ilist-plus--unfold-path
->Remove PATH, and any of its descendant paths, from the saved
- snapshot -- unfolding a container also discards (removes the fold
-							   overlays of) everything nested under it, so their paths shouldn't be
- restored as folded either.
+>Remove PATH and any of its descendant paths from the saved folded paths.
 
 ```
 (defun ilist-plus--unfold-path (path)
-  "Remove PATH, and any of its descendant paths, from the saved
-  snapshot -- unfolding a container also discards (removes the fold
-							   overlays of) everything nested under it, so their paths shouldn't be
-  restored as folded either."
+  "Remove PATH and any of its descendant paths from the saved folded paths."
   (ilist-plus--update-folded-paths
    (lambda (paths) (ilist-plus--remove-paths-with-prefix path paths))))
 ```
@@ -1407,68 +1458,57 @@ even if entries shifted lines."
               (ilist-plus--hide-region (car span) (cdr span)))))))))
 ```
 
-## ilist-plus-fold-below-depth-once
->The first time a buffer is shown in the Ilist buffer ILIST, apply the
- default depth-based fold; every time after, restore that buffer's own
- saved fold snapshot instead (see `ilist-plus--folded-paths'), then
- refresh fold markers. This runs with the *source* buffer as current, not
- ILIST -- so `ilist-plus--folded-once' and `ilist-plus--folded-paths' are
- read and written explicitly via ILIST's `ilist-plus--source' rather than
- relying on whatever happens to be current.
+## ilist-plus--fold-initially
+>Do the one time initial fold of ILIST down to DEPTH.
+DEPTH nil means the default depth-based limit.  Marks the source buffer
+as folded so later calls to `ilist-plus--sync-folds' restore instead.
 
 ```
-(defun ilist-plus-fold-below-depth-once (ilist &optional depth)
-  "The first time a buffer is shown in the Ilist buffer ILIST, apply the
-  default depth-based fold; every time after, restore that buffer's own
-  saved fold snapshot instead (see `ilist-plus--folded-paths'), then
-  refresh fold markers. This runs with the *source* buffer as current, not
-  ILIST -- so `ilist-plus--folded-once' and `ilist-plus--folded-paths' are
-  read and written explicitly via ILIST's `ilist-plus--source' rather than
-  relying on whatever happens to be current."
+(defun ilist-plus--fold-initially (ilist depth)
+  "Do the one time initial fold of ILIST down to DEPTH.
+DEPTH nil means the default depth-based limit.  Marks the source buffer
+as folded so later calls to `ilist-plus--sync-folds' restore instead."
+  (let ((src (buffer-local-value 'ilist-plus--source ilist)))
+    (with-current-buffer ilist
+      (ilist-plus-fold-below-depth depth ilist))
+    (with-current-buffer src
+      (setq ilist-plus--folded-once t))))
+```
+
+## ilist-plus--sync-folds
+>Bring the folds of the Ilist buffer ILIST in line with its source buffer.
+The first time the source buffer is shown, fold to DEPTH or the default
+depth-based limit.  On every later rebuild, reapply the saved folded
+paths instead.  Either way, re-record the folded paths and refresh the
+fold markers.
+
+```
+(defun ilist-plus--sync-folds (ilist &optional depth)
+  "Bring the folds of the Ilist buffer ILIST in line with its source buffer.
+The first time the source buffer is shown, fold to DEPTH or the default
+depth-based limit.  On every later rebuild, reapply the saved folded
+paths instead.  Either way, re-record the folded paths and refresh the
+fold markers."
   (let ((src (buffer-local-value 'ilist-plus--source ilist)))
     (when (and ilist (buffer-live-p src))
-      (with-current-buffer ilist
-        (if (buffer-local-value 'ilist-plus--folded-once src)
+      (if (buffer-local-value 'ilist-plus--folded-once src)
+          (with-current-buffer ilist
             (ilist-plus--restore-folded-paths
-             (buffer-local-value 'ilist-plus--folded-paths src))
-          (ilist-plus-fold-below-depth depth ilist)
-          (with-current-buffer src (setq ilist-plus--folded-once t))))
+             (buffer-local-value 'ilist-plus--folded-paths src)))
+        (ilist-plus--fold-initially ilist depth))
       (ilist-plus--record-folded-paths ilist)
       (ilist-plus-update-fold-markers ilist))))
 ```
 
 ## ilist-plus--relocate-hidden-highlight
->If the *Ilist* window's tracked highlight is currently sitting
- inside BEG..END -- a span this command just folded -- move it back
- to the line right before BEG (the container whose fold covered it,
-				    always left visible) and refresh `hl-line-highlight' there.
-
- Without this, folding a section that contains the entry currently
- tracked from the *source* buffer leaves the highlight/window-point
- stranded on a now-invisible line: `ilist-plus-reveal-current-entry'
- (which would otherwise fix this up) only runs as part of
- `imenu-list-update', and `imenu-list-update' skips its own work
- whenever the *source* buffer's point hasn't moved since the last
- update -- which it hasn't, since this fold was triggered by
- interacting with the *Ilist* buffer directly, not by moving around
- in the source buffer.
+>Place the highlighted section in a visible portion of the buffer.
+BEG and END track where the current folded region is located.
 
 ```
 (defun ilist-plus--relocate-hidden-highlight (beg end)
-  "If the *Ilist* window's tracked highlight is currently sitting
-  inside BEG..END -- a span this command just folded -- move it back
-  to the line right before BEG (the container whose fold covered it,
-				    always left visible) and refresh `hl-line-highlight' there.
+  "Place the highlighted section in a visible portion of the buffer.
+BEG and END track where the current folded region is located."
 
-  Without this, folding a section that contains the entry currently
-  tracked from the *source* buffer leaves the highlight/window-point
-  stranded on a now-invisible line: `ilist-plus-reveal-current-entry'
-  (which would otherwise fix this up) only runs as part of
-  `imenu-list-update', and `imenu-list-update' skips its own work
-  whenever the *source* buffer's point hasn't moved since the last
-  update -- which it hasn't, since this fold was triggered by
-  interacting with the *Ilist* buffer directly, not by moving around
-  in the source buffer."
   (let ((window (ilist-plus--window (current-buffer))))
     (when window
       (let ((pos (window-point window)))
@@ -1480,20 +1520,20 @@ even if entries shifted lines."
 
 ## ilist-plus-fold-children
 >Fold the entries DEPTH levels below the entry at point.
-DEPTH defaults to 1, the entry's direct children.  Folding a child hides
-its content, so the grandchildren disappear while the children stay
-visible, just collapsed.  Any manual toggles within the subtree are
-discarded and the rest of the tree is left untouched.  The subtree is
-always reset to a fully shown state before it is refolded.
+DEPTH defaults to 1, the entry's direct children. Folding a child hides
+ its content, so the grandchildren disappear while the children stay
+ visible, just collapsed. Any manual toggles within the subtree are
+ discarded and the rest of the tree is left untouched. The subtree is
+ always reset to a fully shown state before it is refolded.
 
 ```
 (defun ilist-plus-fold-children (&optional depth)
   "Fold the entries DEPTH levels below the entry at point.
-DEPTH defaults to 1, the entry's direct children.  Folding a child hides
-its content, so the grandchildren disappear while the children stay
-visible, just collapsed.  Any manual toggles within the subtree are
-discarded and the rest of the tree is left untouched.  The subtree is
-always reset to a fully shown state before it is refolded."
+DEPTH defaults to 1, the entry's direct children. Folding a child hides
+  its content, so the grandchildren disappear while the children stay
+  visible, just collapsed. Any manual toggles within the subtree are
+  discarded and the rest of the tree is left untouched. The subtree is
+  always reset to a fully shown state before it is refolded."
   (interactive)
   (let ((depth (or depth 1)))
     (with-current-buffer (ilist-plus--current-ibuf)
@@ -1545,7 +1585,7 @@ Replaces hideshow's `hs-toggle-hiding' (formerly bound to TAB and \"f\")."
             (ilist-plus--hide-region (car span) (cdr span))
             (ilist-plus--relocate-hidden-highlight (car span) (cdr span))
             (ilist-plus--fold-path (ilist-plus--node-path node)))))))
-  ;; A full marker refresh, not just the toggled line's -- `show-region'
+  ;; A full marker refresh, not just the toggled line's. `show-region'
   ;; removes every nested fold overlay in the span, so any child
   ;; containers that were folded need their own arrow flipped back to
   ;; expanded too.
@@ -1553,17 +1593,15 @@ Replaces hideshow's `hs-toggle-hiding' (formerly bound to TAB and \"f\")."
 ```
 
 ## ilist-plus-toggle-fold-all
->Toggle the whole *Ilist* buffer between fully unfolded and folded
- down to `ilist-plus-autofold-depth'. Bound to "f": if anything in the
- tree is currently folded, unfolds everything; otherwise refolds it
- back down to the autofold depth.
+>Toggle the whole *Ilist* buffer between fully unfolded and folded.
+If anything in the tree is currently folded, unfolds everything;
+ otherwise refolds it back down to the autofold depth.
 
 ```
 (defun ilist-plus-toggle-fold-all ()
-  "Toggle the whole *Ilist* buffer between fully unfolded and folded
-  down to `ilist-plus-autofold-depth'. Bound to \"f\": if anything in the
-  tree is currently folded, unfolds everything; otherwise refolds it
-  back down to the autofold depth."
+  "Toggle the whole *Ilist* buffer between fully unfolded and folded.
+If anything in the tree is currently folded, unfolds everything;
+  otherwise refolds it back down to the autofold depth."
   (interactive)
   (with-current-buffer (ilist-plus--current-ibuf)
     (if (ilist-plus--any-folded-p)
@@ -1573,49 +1611,6 @@ Replaces hideshow's `hs-toggle-hiding' (formerly bound to TAB and \"f\")."
       (ilist-plus-fold-below-depth)
       (ilist-plus--record-folded-paths (current-buffer))))
   (ilist-plus-update-fold-markers))
-```
-
-
-`ilist-plus--insert-entries' erases and rebuilds the whole Ilist buffer
-whenever the source buffer's imenu entries actually change (e.g. a real
-edit triggers a reindex, or the displayed buffer changed). That wipes
-our fold overlays but `ilist-plus-fold-below-depth-once' (run from
-`ilist-plus--update-inner' right after every update) recreates them
-from `ilist-plus--folded-paths', so nothing extra is needed here.
-
-TAB is a separate, keyboard-only concern: `button-map' (which
-every button's `keymap' overlay property is `eq' to -- not a
-per-button copy) binds TAB to `forward-button', and overlay
-keymaps take priority over the buffer's local map, so
-give *Ilist*'s buttons their own child
-keymap (parented to `button-map', so RET/mouse-2 still work) with
-just TAB overridden, and swap each button's `keymap' to point at
-it. (No mouse bindings here -- clicking goes through the button's
-own `follow-link'+`action' above, not through this keymap.)
-```
-(defvar ilist-plus-button-keymap
-  (let ((map (make-sparse-keymap)))
-    (set-keymap-parent map button-map)
-    (define-key map (kbd "TAB") #'ilist-plus-toggle-at-point)
-    map)
-  "Like `button-map', but TAB toggles the *Ilist* fold instead of
-  navigating between buttons.")
-```
-
-## ilist-plus--rebind-buttons
->Point every button overlay in the *Ilist* buffer at
- `ilist-plus-button-keymap' instead of the shared global `button-map'.
- Idempotent -- cheap enough to call on every marker refresh.
-
-```
-(defun ilist-plus--rebind-buttons ()
-  "Point every button overlay in the *Ilist* buffer at
-  `ilist-plus-button-keymap' instead of the shared global `button-map'.
-  Idempotent -- cheap enough to call on every marker refresh."
-  (dolist (ov (overlays-in (point-min) (point-max)))
-    (when (and (overlay-get ov 'button)
-               (eq (overlay-get ov 'keymap) button-map))
-      (overlay-put ov 'keymap ilist-plus-button-keymap))))
 ```
 
 ## ilist-plus-reset-fold-state
@@ -1685,13 +1680,13 @@ A forced update always rescans, since some indexers (eglot) change without the b
 ## ilist-plus--collect-entries
 >Index the current buffer into IBUF, the Ilist buffer to show it in.
 Rescan imenu even if the buffer is unchanged when FORCE is non-nil.
-Signals `imenu-unavailable' when the buffer has no index.
+ Signals `imenu-unavailable' when the buffer has no index.
 
 ```
 (defun ilist-plus--collect-entries (ibuf &optional force)
   "Index the current buffer into IBUF, the Ilist buffer to show it in.
 Rescan imenu even if the buffer is unchanged when FORCE is non-nil.
-Signals `imenu-unavailable' when the buffer has no index."
+  Signals `imenu-unavailable' when the buffer has no index."
   (unless (and (not force)
                imenu--index-alist
                ilist-plus--last-tick
@@ -1743,7 +1738,7 @@ Signals `imenu-unavailable' when the buffer has no index."
    ((and (fboundp #'eglot-managed-p) (eglot-managed-p))
     (lambda (pos)
       (if (arrayp pos)
-          (eglot--lsp-position-to-point (plist-get (plist-get (aref pos 0) :range) :start) t)
+          (car (eglot-range-region (plist-get (aref pos 0) :range) t))
         pos)))
    (t #'identity)))
 ```
@@ -1751,7 +1746,7 @@ Signals `imenu-unavailable' when the buffer has no index."
 ## ilist-plus--entry-position
 >Return a comparable buffer position for ENTRY, or nil if none exists.
 TRANSLATOR is `ilist-plus--position-translator''s value for the source
-buffer; pass it when looking up many entries so it is only made once.
+ buffer; pass it when looking up many entries so it is only made once.
 
 `ilist-plus--current-entry' skips subalist (container) entries when deciding which line to
 highlight, since a plain subalist cons has no position of its own. But `org-imenu-get-tree'
@@ -1763,7 +1758,7 @@ the container's own line instead of falling back to the previous sibling.
 (defun ilist-plus--entry-position (entry &optional translator)
   "Return a comparable buffer position for ENTRY, or nil if none exists.
 TRANSLATOR is `ilist-plus--position-translator''s value for the source
-buffer; pass it when looking up many entries so it is only made once."
+  buffer; pass it when looking up many entries so it is only made once."
   (if (imenu--subalist-p entry)
       (get-text-property 0 'org-imenu-marker (car entry))
     (funcall (or translator (ilist-plus--position-translator))
@@ -1876,7 +1871,7 @@ FORCE will always do an update even if nothing has changed."
         (when (ilist-plus--opt 'auto-resize)
           (ilist-plus--resize-window ibuf))
         ;; We have to fold before highlighting.
-        (ilist-plus-fold-below-depth-once ibuf)
+        (ilist-plus--sync-folds ibuf)
         (ilist-plus-highlight-modified-entries ibuf)
         (ilist-plus--run-hooks 'update-hook)
         (ilist-plus-reveal-current-entry ibuf)
@@ -1885,7 +1880,7 @@ FORCE will always do an update even if nothing has changed."
 
 ## ilist-plus-update
 >Update FRAME's (default: the selected frame's) Ilist buffer.
- The outline is built from SOURCE, or by default from the buffer shown in
+The outline is built from SOURCE, or by default from the buffer shown in
  FRAME's selected window; nothing happens when that is an Ilist buffer
  itself.  Unless FORCE is non-nil, nothing happens either when point
  hasn't moved since the last update.
@@ -1893,7 +1888,7 @@ FORCE will always do an update even if nothing has changed."
 ```
 (defun ilist-plus-update (&optional force frame source)
   "Update FRAME's (default: the selected frame's) Ilist buffer.
-  The outline is built from SOURCE, or by default from the buffer shown in
+The outline is built from SOURCE, or by default from the buffer shown in
   FRAME's selected window; nothing happens when that is an Ilist buffer
   itself.  Unless FORCE is non-nil, nothing happens either when point
   hasn't moved since the last update."
@@ -1944,16 +1939,22 @@ selected window.  It stops itself once no Ilist window is left.
 ```
 
 ## ilist-plus--stop-timer
+>Stop the global update timer.
+
 ```
 (defun ilist-plus--stop-timer ()
+  "Stop the global update timer."
   (when ilist-plus--timer
     (cancel-timer ilist-plus--timer)
     (setq ilist-plus--timer nil)))
 ```
 
 ## ilist-plus--update-all
+>Refresh all the ilistplus buffers per frame.
+
 ```
 (defun ilist-plus--update-all ()
+  "Refresh all the ilistplus buffers per frame."
   (let (any)
     (dolist (ibuf (ilist-plus--buffers))
       (let ((frame (buffer-local-value 'ilist-plus--frame ibuf)))
@@ -1965,42 +1966,47 @@ selected window.  It stops itself once no Ilist window is left.
 ```
 
 ## ilist-plus--start-timer
+>Start the global update timer.
+
 ```
 (defun ilist-plus--start-timer ()
+  "Start the global update timer."
   (when (and (ilist-plus--opt 'auto-update) (not ilist-plus--timer))
     (setq ilist-plus--timer
           (run-with-idle-timer (ilist-plus--opt 'idle-update-delay) t #'ilist-plus--update-all))))
 ```
 
+## ilist-plus--restart-timer-maybe
+>Restart the update timer when an Ilist window reappears, e.g. on a view switch.
+
+```
+(defun ilist-plus--restart-timer-maybe ()
+  "Restart the update timer when an Ilist window reappears, e.g. on a view switch."
+  (when (and (not ilist-plus--timer)
+             (cl-some #'ilist-plus--window (ilist-plus--buffers)))
+    (ilist-plus--start-timer)))
+```
+
 # Display and toggle
 
-## ilist-plus--split-size
->The size argument for `split-window' from `ilist-plus-size'.
+## ilist-plus--display-action
+>The `display-buffer' action that shows Ilist in a side window on the frame edge.
 
 ```
-(defun ilist-plus--split-size ()
-  "The size argument for `split-window' from `ilist-plus-size'."
-  (let ((size (ilist-plus--opt 'size))
-        (frame-size (if (memq (ilist-plus--opt 'position) '(left right))
-                        (frame-width)
-                      (frame-height))))
-    (if (integerp size)
-        (- size)
-      (- (round (* frame-size size))))))
-```
-
-## ilist-plus--display-buffer
->`display-buffer' action showing BUFFER in a side window of the selected frame.
-
-```
-(defun ilist-plus--display-buffer (buffer alist)
-  "`display-buffer' action showing BUFFER in a side window of the selected frame."
-  (or (get-buffer-window buffer)
-      (let ((window (split-window (frame-root-window) (ilist-plus--split-size)
-                                  (ilist-plus--opt 'position))))
-        (window--display-buffer buffer window 'window alist)
-        (set-window-dedicated-p window t)
-        window)))
+(defun ilist-plus--display-action ()
+  "The `display-buffer' action that shows Ilist in a side window on the frame edge."
+  (let* ((position (ilist-plus--opt 'position))
+         (horizontal (memq position '(left right)))
+         (size (ilist-plus--opt 'size))
+         (cells (if (integerp size)
+                    size
+                  (round (* (if horizontal (frame-width) (frame-height)) size)))))
+    `((display-buffer-reuse-window display-buffer-in-side-window)
+      (side . ,position)
+      (slot . 0)
+      (,(if horizontal 'window-width 'window-height) . ,cells)
+      (dedicated . t)
+      (window-parameters . ((no-delete-other-windows . t))))))
 ```
 
 ## ilist-plus--open
@@ -2014,9 +2020,11 @@ selected window.  It stops itself once no Ilist window is left.
     (ilist-plus-reset-fold-state (ilist-plus--live-sources))
     (ilist-plus--start-timer)
     (if (ilist-plus--opt 'focus-after-activation)
-        (pop-to-buffer ibuf '(ilist-plus--display-buffer))
-      (display-buffer ibuf '(ilist-plus--display-buffer)))
-    (ilist-plus-update t (selected-frame) source)))
+        (pop-to-buffer ibuf (ilist-plus--display-action))
+      (display-buffer ibuf (ilist-plus--display-action)))
+    (ilist-plus-update t (selected-frame) source)
+    (with-current-buffer ibuf
+      (ilist-plus--run-hooks 'open-hook))))
 ```
 
 ## ilist-plus--close
@@ -2027,18 +2035,21 @@ selected window.  It stops itself once no Ilist window is left.
   "Hide FRAME's (default: the selected frame's) Ilist."
   (let* ((frame (or frame (selected-frame)))
          (ibuf (ilist-plus--buffer frame)))
-    (when ibuf
-      (ignore-errors (quit-windows-on ibuf nil frame))
-      (bury-buffer ibuf))
+    (when (and (frame-live-p frame) ibuf)
+      (quit-windows-on ibuf nil frame)
+      (bury-buffer ibuf)
+      (with-current-buffer ibuf
+        (ilist-plus--run-hooks 'close-hook)))
     (unless (cl-some #'ilist-plus--window (ilist-plus--buffers))
       (ilist-plus--stop-timer))))
 ```
+
+####autoload
 
 ## ilist-plus-toggle
 >Show or hide the Ilist of the selected frame, leaving other frames' alone.
 Does nothing but print an error unless `ilist-plus-mode' is enabled.
 
-####autoload
 ```
 (defun ilist-plus-toggle ()
   "Show or hide the Ilist of the selected frame, leaving other frames' alone.
@@ -2061,6 +2072,7 @@ Does nothing but print an error unless `ilist-plus-mode' is enabled."
   (interactive)
   (ilist-plus--close (buffer-local-value 'ilist-plus--frame (ilist-plus--current-ibuf))))
 ```
+
 # Jumping to entries
 
 ## ilist-plus--find-entry
@@ -2128,57 +2140,67 @@ Does nothing but print an error unless `ilist-plus-mode' is enabled."
     (ilist-plus-ret-dwim)))
 ```
 
-# Hierarchical treesitter tree parsing
+# Search
 
-## ilist-plus-make-marker
-Generate a marker for the given node
-This can only be done while in the buffer
-```
-(defun ilist-plus-make-marker (buffer point)
-  (with-current-buffer buffer
-    (copy-marker point)))
-```
+## ilist-plus--candidates
+>Alist of (NAME . LINE-INDEX) for every entry in this Ilist buffer.
+NAME is the entry's path joined with "/", made unique with a " <N>"
+suffix when several entries share a path.
 
-treesit is built in post version 29.
 ```
-(require 'treesit)
-```
-
-## ilist-plus-get-def-name
-Treesitter node name function for most node types
-```
-(defun ilist-plus-get-def-name (node)
-  (treesit-node-text
-   (treesit-node-child-by-field-name node "name") t))
-```
-
-## ilist-plus-get-field-name
-Treesitter node name function for class fields
-```
-(defun ilist-plus-get-field-name (node)
-  (treesit-node-text
-   (treesit-node-child-by-field-name (treesit-node-child-by-field-name node "declarator") "name") t))
+(defun ilist-plus--candidates ()
+  "Alist of (NAME . LINE-INDEX) for every entry in this Ilist buffer.
+NAME is the entry's path joined with \"/\", made unique with a \" <N>\"
+suffix when several entries share a path."
+  (let ((seen (make-hash-table :test #'equal))
+        (i 0)
+        candidates)
+    (seq-doseq (node (ilist-plus--nodes))
+      (let* ((base (mapconcat #'substring-no-properties
+                              (ilist-plus--node-path node) "/"))
+             (count (puthash base (1+ (gethash base seen 0)) seen)))
+        (push (cons (if (> count 1) (format "%s <%d>" base count) base) i)
+              candidates))
+      (setq i (1+ i)))
+    (nreverse candidates)))
 ```
 
-## ilist-plus-leaf
-Simple wrapper to make an imenu leaf from a treesitter node
+## ilist-plus-search-for-entry
+>Read an entry with completion and move to it in the Ilist buffer.
+Folds hiding the entry are opened.  The source buffer is not touched.
+
 ```
-(defun ilist-plus-leaf (node buffer name-func)
-  (cons (funcall name-func node)
-        (ilist-plus-make-marker buffer (treesit-node-start node))))
+(defun ilist-plus-search-for-entry ()
+  "Read an entry with completion and move to it in the Ilist buffer.
+Folds hiding the entry are opened.  The source buffer is not touched."
+  (interactive)
+  (let* ((candidates (or (ilist-plus--candidates)
+                         (user-error "No entries")))
+         (table (lambda (string pred action)
+                  (if (eq action 'metadata)
+                      '(metadata (display-sort-function . identity)
+                                 (cycle-sort-function . identity))
+                    (complete-with-action action candidates string pred))))
+         (choice (completing-read "Entry: " table nil t))
+         (line (cdr (assoc choice candidates))))
+    (goto-char (point-min))
+    (forward-line line)
+    (let ((hidden nil))
+      (dolist (ov (overlays-at (point)))
+        (when (overlay-get ov 'ilist-plus-fold)
+          (delete-overlay ov)
+          (setq hidden t)))
+      (when hidden
+        (ilist-plus-update-fold-markers)))
+    (hl-line-highlight)))
 ```
 
-## ilist-plus-compare
-Compare two imenu nodes
-```
-(defun ilist-plus-compare (left right)
-  (string-lessp (car left) (car right)))
-```
+# Sorting
 
 Buffer-local sort/grouping strategy, set via `ilist-plus-switch-sort' and
 multiplexed on by `ilist-plus-sort-advice' and, for the elisp indexer,
 `ilist-plus-elisp-index' itself. One of:
-  nil (or 'position) -- the default: whatever order/structure the
+  nil (or 'position): -- whatever order/structure the
     create-index-function naturally produces (physical position, nested
     under headers for elisp).
   'alphabetical -- `ilist-plus-sort-alphabetically' post-processes
@@ -2190,9 +2212,13 @@ multiplexed on by `ilist-plus-sort-advice' and, for the elisp indexer,
 ```
 
 ## ilist-plus-current-sort
-String for which sorting mode we're in for use in the mode-line
+>String for which sorting mode we're using for BUFFER.
+For use in the mode-line.
+
 ```
 (defun ilist-plus-current-sort (&optional buffer)
+  "String for which sorting mode we're using for BUFFER.
+For use in the mode-line."
   (let ((strategy (if buffer
                       (buffer-local-value 'ilist-plus-sort-strategy buffer)
                     ilist-plus-sort-strategy)))
@@ -2202,22 +2228,28 @@ String for which sorting mode we're in for use in the mode-line
 ```
 
 ## ilist-plus-sort-advice
+>Multiplexer advice that changes the underlying imenu index.
+
 Multiplexer advice that post-sorts alphabetically when that strategy is
 selected. `by-type' is handled structurally by `ilist-plus-elisp-index'
 instead, and plain position order needs no override.
 ```
 (defun ilist-plus-sort-advice ()
+  "Multiplexer advice that changes the underlying imenu index."
   (when (eq ilist-plus-sort-strategy 'alphabetical)
     (setq imenu--index-alist (ilist-plus-sort-alphabetically))))
 ```
 
 ## ilist-plus-sort-alphabetically
+>Sort the nodes alphabetically based on the top level nodes.
+
 Custom sorting function that alphabetizes per imenu object type.  There is no built in facility
 to extend sorting so we have to wire this in via advice This is written generically to handle
 elisp which just inserts all the functions as leaf nodes and java lsp/treesitter which insert
 everything under categories.
 ```
 (defun ilist-plus-sort-alphabetically ()
+  "Sort the nodes alphabetically based on the top level nodes."
   (interactive)
   (let ((entries imenu--index-alist)
         (leaf-entries nil)
@@ -2235,18 +2267,18 @@ everything under categories.
                                      (lambda (left right)
                                        (string-lessp (car left) (car right))))))
 
-          (setq sorted-entries (append sorted-entries (list (cons type sorted-objects))))
-          )))
+          (setq sorted-entries (append sorted-entries (list (cons type sorted-objects)))))))
 
     ;; Sort the top level leaf entries
     (setq sorted-entries (append sorted-entries
 				 (sort leaf-entries
 				       (lambda (left right)
-					 (string-lessp (car left) (car right))))))
-    ))
+					 (string-lessp (car left) (car right))))))))
 ```
 
 ## ilist-plus-switch-sort
+>Switch the sorting algorithm for the window to STRATEGY.
+
 Interactive command to make it easy to swap how the symbols are sorted
 Note: default is to go by position so we don't have to override for that.
 "by type" is elisp-only (see `ilist-plus-elisp-index-by-type'); harmless
@@ -2254,6 +2286,7 @@ but pointless for treesitter, which is already grouped by type
 regardless of strategy, so it's only offered there.
 ```
 (defun ilist-plus-switch-sort (strategy)
+  "Switch the sorting algorithm for the window to STRATEGY."
   (interactive
    (with-current-buffer (buffer-local-value 'ilist-plus--source (ilist-plus--current-ibuf))
      (unless (memq imenu-create-index-function '(ilist-plus-java-ts-index ilist-plus-elisp-index))
@@ -2293,101 +2326,18 @@ regardless of strategy, so it's only offered there.
       (ilist-plus-switch-sort (or (cadr (memq current choices)) (car choices))))))
 ```
 
-Guard the java-ts indexer and its helpers the same way as the treesit
-node-name helpers above: only defined when `treesit' is available.
-```
-(when (require 'treesit nil t)
-
-  ;; Sort a list of imenu nodes
-  (defun ilist-plus-sort (seq)
-    (sort seq 'ilist-plus-compare))
-
-  ;; Walk the parent node class of an interface, class or enum and
-  ;; construct a list of all fields, constructors and methods.
-  ;; Recursion occurs when there is an inner class.
-  ;; predeclare so byte compiling is happy.
-  (declare-function ilist-plus-walk-object-declaration ilist-plus.el)
-  (defun ilist-plus-walk-object-declaration (classnode buffer)
-    (let ((constructors ())
-          (fields ())
-          (methods ())
-          (inner-classes ())
-          (result ())
-          (orderfn (if (eq ilist-plus-sort-strategy 'alphabetical) 'ilist-plus-sort 'reverse)))
-      (dolist (node (treesit-node-children classnode))
-        (progn
-          (cond ((equal (treesit-node-type node) "constructor_declaration")
-                 (push (ilist-plus-leaf node buffer 'ilist-plus-get-def-name) constructors))
-
-                ((equal (treesit-node-type node) "method_declaration")
-                 (push (ilist-plus-leaf node buffer 'ilist-plus-get-def-name) methods))
-
-                ((equal (treesit-node-type node) "class_declaration")
-                 (let* ((body (treesit-node-child-by-field-name node "body"))
-                        (classname (ilist-plus-get-def-name node))
-			(subleafs (cons (cons "declaration" (ilist-plus-make-marker buffer (treesit-node-start node)))
-					(ilist-plus-walk-object-declaration body buffer))))
-
-                   (push (cons classname subleafs) inner-classes)))
-
-                ((equal (treesit-node-type node) "field_declaration")
-                 (push (ilist-plus-leaf node buffer 'ilist-plus-get-field-name) fields)))))
-
-      (when inner-classes (push (cons "Inner Classes" (funcall orderfn inner-classes)) result))
-      (when methods (push (cons "Methods" (funcall orderfn methods)) result))
-      (when fields (push (cons "Fields" (funcall orderfn fields)) result))
-      (when constructors (push (cons "Constructors" (funcall orderfn constructors)) result))
-      ;; final value
-      result))
-
-  ;; Main routine that walks top level of the grammar tree and constructs imenu nodes
-  ;; to turn on - (setq imenu-create-index-function 'ilist-plus-java-ts-index)
-  (defun ilist-plus-java-ts-index (&optional buffer)
-    (interactive)
-    (unless buffer (setq buffer (current-buffer)))
-    (with-current-buffer (if buffer (get-buffer buffer) (current-buffer))
-      (let ((classes '())
-            (interfaces '())
-            (enums '())
-            (subresults '())
-            (result '()))
-
-        (dolist (node (treesit-node-children (treesit-buffer-root-node)))
-          (let ((type (treesit-node-type node)))
-            (when (or (equal type "class_declaration")
-                      (equal type "interface_declaration")
-                      (equal type "enum_declaration"))
-              (let* ((body (treesit-node-child-by-field-name node "body"))
-                     (subleafs  (when body (ilist-plus-walk-object-declaration body buffer)))
-                     (objectname (ilist-plus-get-def-name node))
-                     (object-start (treesit-node-start node)))
-
-                (push (cons "declaration" (ilist-plus-make-marker buffer object-start)) subleafs)
-                (unless (assoc type subresults) (push (cons type nil) subresults))
-                (push (cons objectname subleafs) (cdr (assoc type subresults)))
-
-                (cond ((equal type "class_declaration")
-                       (push (cons objectname subleafs) classes))
-                      ((equal type "enum_declaration")
-                       (push (cons objectname subleafs) enums))
-                      ((equal type "interface_declaration")
-                       (push (cons objectname subleafs) interfaces)))))))
-
-        (when enums (push (cons "Enums" (reverse enums)) result))
-        (when (assoc "class_declaration" subresults)
-          (push (cons "Classes" (reverse (cdr (assoc "class_declaration" subresults)))) result))
-        (when interfaces (push (cons "Interfaces" (reverse interfaces)) result))
-        result))))
-```
 
 # Elisp custom header handling
 
 ## ilist-plus--elisp-mode-setup
+>Setup the elips specific hooks and extensions.
+
 Add additional expressions to baseline parsing in an elisp hook.  This has to
 be done after elisp loads each time.  `ilist-plus-elisp-index-by-position'
 relies on these entries being present in `imenu-generic-expression'.
 ```
 (defun ilist-plus--elisp-mode-setup ()
+  "Setup the elips specific hooks and extensions."
   (add-to-list 'imenu-generic-expression
                (list "Use-package"
                      (concat "^\\s-*(use-package\\s-+\\("
@@ -2405,6 +2355,8 @@ fold `defun'/`use-package' entries under the ";;; Section" comment
 header they're physically located under.
 
 ## ilist-plus-elisp-flatten-raw
+>Take an imenu index RAW and flatten it into a list.
+
 Every leaf (NAME . MARKER) cons across all of RAW's category groups
 (cdr is a list, e.g. "Sections"/"Types"/"Variables"/"Use-package") and
 ungrouped entries (cdr is a marker, e.g. plain functions), flattened
@@ -2412,6 +2364,7 @@ into one list, any order. RAW is `imenu--generic-function''s direct
 output.
 ```
 (defun ilist-plus-elisp-flatten-raw (raw)
+  "Take an imenu index RAW and flatten it into a list."
   (let (leaves)
     (dolist (entry raw)
       (if (listp (cdr entry))
@@ -2421,26 +2374,22 @@ output.
 ```
 
 ## ilist-plus-elisp-back-over-comments
-Back POS up over contiguous comment-only/blank lines immediately
-preceding it in BUFFER, never crossing below FLOOR (the previous
-entry's own raw position in adjacency order) -- a `diff-hl' hunk
-touching a doc-comment that introduces an entry should count as a
-change to THAT entry, not to whichever entry happens to sort right
-before it, since the comment lines themselves aren't separately
-indexed. FLOOR stops the backward walk from swallowing a line that
-already belongs to the previous entry.
+>Go backwards from the current position over any comments.
+POS is the position within BUFFER. FLOOR is an absolute limit on how far
+to go back.
+
 ```
 (defun ilist-plus-elisp-back-over-comments (pos buffer floor)
+  "Go backwards from the current position over any comments.
+POS is the position within BUFFER. FLOOR is an absolute limit on how far
+to go back."
   (with-current-buffer buffer
     (save-excursion
       ;; Compare whole-line boundaries, not raw positions: FLOOR usually
       ;; falls mid-line (it's another entry's own match position, e.g. at
       ;; a defun's NAME, not its line start), but for `^'-anchored
       ;; patterns like "Sections" it lands right at that line's own
-      ;; beginning -- in which case a raw `>=' comparison would let the
-      ;; walk step onto and swallow FLOOR's entire line as if it were
-      ;; just an anonymous leading comment, when it's actually the
-      ;; previous entry's own exclusive territory.
+      ;; beginning.
       (let ((floor-bol (progn (goto-char floor) (line-beginning-position))))
         (goto-char pos)
         (beginning-of-line)
@@ -2453,37 +2402,23 @@ already belongs to the previous entry.
           start)))))
 ```
 
-Buffer-local table (in the SOURCE buffer, i.e. the elisp buffer being
-indexed, not the *Ilist* buffer) mapping every leaf's raw, normalized
-buffer position to its true (BEG . END) span, as computed once by
-`ilist-plus-elisp-parse-and-tag-ranges'. `ilist-plus--entry-range'
-reads this to answer is a diff-hl hunk inside this entry's span
+Buffer-local table (in the SOURCE buffer, i.e. the elisp buffer being indexed, not the *Ilist*
+buffer) mapping every leaf's raw, normalized buffer position to its true (BEG . END) span, as
+computed once by `ilist-plus-elisp-parse-and-tag-ranges'. `ilist-plus--entry-range' reads this to
+answer is a diff-hl hunk inside this entry's span
 ```
 (defvar-local ilist-plus--range-table nil)
 ```
 
 ## ilist-plus-elisp-parse-and-tag-ranges
-Call `imenu--generic-function' in the current buffer and populate
-`ilist-plus--range-table' with every resulting leaf's true (BEG
-. END) span -- BEG backed up over its own leading comment (see
-`ilist-plus-elisp-back-over-comments'), END the very next entry's
-(equally backed-up) start anywhere in the buffer, across every
-category including "Sections"/"Subsections", or `point-max' for the
-physically last entry. Computed once here, from true physical
-adjacency across ALL entries regardless of category, before any
-mode-specific bucketing/nesting/sorting.
+>Internal indexing function that sets up the range table.
 
-Keyed by each entry's own RAW position
-(not its backed-up BEG), normalized to a plain integer since two
-distinct marker objects at the same buffer position are not `eql' --
-this is also what makes the table double as a lookup for the
-synthetic "" declaration leaf `ilist-plus-elisp-build-header' fabricates
-for a Section/Subsection header (a fresh cons with no property of its
-own, but pointing at the same raw position the header's own leaf in
-RAW was keyed under). Returns RAW, for the caller to bucket/nest as
-before.
+Call `imenu--generic-function' in the current buffer and populate `ilist-plus--range-table' with
+every resulting leaf's true (BEG . END) span. Computed once here, from true physical adjacency
+across ALL entries regardless of category, before any mode-specific bucketing/nesting/sorting.
 ```
 (defun ilist-plus-elisp-parse-and-tag-ranges ()
+  "Internal indexing function that sets up the range table."
   (let* ((raw (imenu--generic-function imenu-generic-expression))
          (leaves (sort (ilist-plus-elisp-flatten-raw raw)
 		       (lambda (a b) (< (cdr a) (cdr b)))))
@@ -2511,11 +2446,14 @@ before.
 ```
 
 ## ilist-plus-elisp-ranges
+>Create a list of ranges for the given ENTRIES.
+
 (NAME BEG END) for each entry in ENTRIES (an alist of (name . marker),
 already sorted by position), covering from the entry's own marker up to
 the next entry's marker, or point-max for the last one.
 ```
 (defun ilist-plus-elisp-ranges (entries)
+  "Create a list of ranges for the given ENTRIES."
   (let (ranges)
     (while entries
       (push (list (caar entries) (cdar entries)
@@ -2526,10 +2464,13 @@ the next entry's marker, or point-max for the last one.
 ```
 
 ## ilist-plus-elisp-find-section
+>Find the range within RANGES which contains POS.
+
 Name of the range in RANGES that POS falls inside, or nil
 if POS precedes the first range (or there are no ranges at all).
 ```
 (defun ilist-plus-elisp-find-section (ranges pos)
+  "Find the range within RANGES which contains POS."
   (catch 'found
     (dolist (range ranges)
       (when (and (>= pos (nth 1 range)) (< pos (nth 2 range)))
@@ -2537,12 +2478,17 @@ if POS precedes the first range (or there are no ranges at all).
 ```
 
 ## ilist-plus-elisp-bucket-by-section
+>Bucket the list of ENTRIES by section.
+RANGES supplies all the section ranges.
+
 Bucket ENTRIES (an alist of (name . marker), sorted ascending by
 position) into RANGES by `ilist-plus-elisp-find-section', returning
 (BUCKETS . ORPHANS): BUCKETS is a hash table of range name -> entries
 (ascending), ORPHANS the entries (ascending) that precede every range.
 ```
 (defun ilist-plus-elisp-bucket-by-section (entries ranges)
+  "Bucket the list of ENTRIES by section.
+RANGES supplies all the section ranges."
   (let ((buckets (make-hash-table :test 'equal))
         (orphans nil))
     (dolist (entry entries)
@@ -2555,13 +2501,14 @@ position) into RANGES by `ilist-plus-elisp-find-section', returning
 ```
 
 ## ilist-plus-elisp-nest-under-code
+>Move all SECTIONS after a code header under it.
+
 If one of SECTIONS is named "Code" (the ";;; Code:" boilerplate header
-conventional in Elisp files), nest every section that follows it
-underneath it instead of leaving them as top-level siblings, since
-everything after ";;; Code:" belongs to "the code" rather than being a
-peer of Commentary/Code/etc.
+convention in Elisp files), nest every section that follows it
+underneath it instead of leaving them as top-level siblings.
 ```
 (defun ilist-plus-elisp-nest-under-code (sections)
+  "Move all SECTIONS after a code header under it."
   (let ((rest sections) before)
     (catch 'done
       (while rest
@@ -2574,16 +2521,22 @@ peer of Commentary/Code/etc.
 ```
 
 ## ilist-plus-elisp-build-header
-Build a nested imenu alist entry for a header named NAME at buffer
-position START, with CHILDREN (already-built nested entries, if any --
-used to nest a Section's Subsections underneath it) inserted before
-header's own Use-package/function/other-category entries.
-CATEGORY-BUCKETS is an alist of (CATEGORY-NAME . HASH-TABLE), one entry
-per non-function, non-Use-package category (Variables/Types/...), each
-HASH-TABLE mapping a header NAME to that category's entries physically
-inside it -- same shape as FN-BUCKETS/PKG-BUCKETS.
+>Build a nested imenu alist entry for a header named NAME at buffer.
+START supplies the position for header NAME.
+FN-BUCKETS supplies the map of all elisp functions
+PKG-BUCKETS supplies the map of all use-packages declarations.
+CATEGORY-BUCKETS supplies the map of all categories i.e. variables and types.
+CHILDREN supplies already built children for this function to nest beneath this.
+
 ```
 (defun ilist-plus-elisp-build-header (name start fn-buckets pkg-buckets category-buckets &optional children)
+  "Build a nested imenu alist entry for a header named NAME at buffer.
+START supplies the position for header NAME.
+FN-BUCKETS supplies the map of all elisp functions
+PKG-BUCKETS supplies the map of all use-packages declarations.
+CATEGORY-BUCKETS supplies the map of all categories i.e. variables and types.
+CHILDREN supplies already built children for this function to nest beneath this."
+
   (let ((fns (gethash name fn-buckets))
         (pkgs (gethash name pkg-buckets)))
     (cons name (append (list (cons "" start))
@@ -2597,17 +2550,21 @@ inside it -- same shape as FN-BUCKETS/PKG-BUCKETS.
 ```
 
 ## ilist-plus-elisp-index
-Custom imenu-create-index-function for emacs-lisp-mode, dispatching on
-`ilist-plus-sort-strategy' between the header-nested view (the
-default) and the flat by-type view.
+>Index an elisp buffer.
+This will use a custom sort strategy if specified.
+
 ```
 (defun ilist-plus-elisp-index ()
+  "Index an elisp buffer.
+This will use a custom sort strategy if specified."
   (if (eq ilist-plus-sort-strategy 'by-type)
       (ilist-plus-elisp-index-by-type)
     (ilist-plus-elisp-index-by-position)))
 ```
 
 ## ilist-plus-elisp-index-by-position
+>Sort in order of position where the form is declared.
+
 Regroup the basic indexed nodes under a "Sections" header they fll under.
 "Subsections" (";;;; " headers) also nest under whichever "Sections" (";;; ")
 header they physically fall inside. Every section/subsection also gets
@@ -2616,6 +2573,7 @@ a leading "." entry jumping to its own header (mirroring the
 one with no other content is still navigable.
 ```
 (defun ilist-plus-elisp-index-by-position ()
+  "Sort in order of position where the form is declared."
   (let ((raw (ilist-plus-elisp-parse-and-tag-ranges))
         sections subsections usepkg categories functions)
     (dolist (entry raw)
@@ -2677,7 +2635,9 @@ one with no other content is still navigable.
 ```
 
 ## ilist-plus-elisp-index-by-type
-Flat by-type view: no header nesting at all -- every category
+>Index and sort by type ie variable, function etc.
+
+Flat by-type view: no header nesting at all. Every category
 (Functions/Use-package/Variables/Types/...) becomes its own top-level
 group, sorted by position within. "Sections"/"Subsections" are dropped
 rather than shown as an empty-feeling category, since they're purely a
@@ -2685,6 +2645,7 @@ structural device for the by-position view, not content in their own
 right.
 ```
 (defun ilist-plus-elisp-index-by-type ()
+  "Index and sort by type ie variable, function etc."
   (let ((raw (ilist-plus-elisp-parse-and-tag-ranges))
         categories functions)
     (dolist (entry raw)
@@ -2713,8 +2674,7 @@ property).
 ```
 (defface ilist-plus-modified-face
   `((t (:inherit ilist-plus-face :background ,(ilist-plus--modus-color 'bg-changed nil "yellow"))))
-  "Face for imenu-list entries covering a source section with a
-pending `diff-hl' change."
+  "Face for imenu-list entries with a pending `diff-hl' change in them."
   :group 'ilist-plus)
 ```
 
@@ -2733,13 +2693,15 @@ pending `diff-hl' change."
 ```
 
 ## ilist-plus--theme-change-setup
+>Callback to use adjust when a theme change occurs.
+
 Redefine the face when the theme changes.
 ```
 (defun ilist-plus--theme-change-setup (&rest _)
+  "Callback to use adjust when a theme change occurs."
   (set-face-attribute 'ilist-plus-modified-face nil
 		      :background (ilist-plus--modus-color 'bg-changed nil "yellow"))
-  (when-let* ((fg (ilist-plus--hl-foreground)))
-    (set-face-attribute 'ilist-plus-hl-face nil :foreground fg))
+  (apply #'set-face-attribute 'ilist-plus-hl-face nil (ilist-plus--hl-attributes))
   (ilist-plus--modus-apply-heading-colors))
 ```
 
@@ -2761,31 +2723,25 @@ Redefine the face when the theme changes.
 ```
 
 ## ilist-plus--entry-range
->ENTRY's true (BEG . END) span, or nil if it has no position of its
-own or BUFFER's indexer doesn't tag ranges (see
-`ilist-plus--range-table', elisp-only via
-`ilist-plus-elisp-parse-and-tag-ranges'). Looks up ENTRY's own
-`ilist-plus--entry-position' (normalized to a plain integer, since two
-distinct marker objects at the same buffer position are not `eql') in
-BUFFER's range table -- this works for the synthetic "" declaration leaf
-`ilist-plus-elisp-build-header' fabricates for a Section/Subsection header
-too, since that leaf's position is the same raw position the header's own
-leaf in RAW was keyed under when the table was built.
-TRANSLATOR is as for `ilist-plus--entry-position'.
+>Return the ENTRY's true (BEG . END) span.
+nil if it has no position of its own or BUFFER's indexer doesn't tag
+ranges. Looks up ENTRY's own `ilist-plus--entry-position' in BUFFER's
+range table. This works for the synthetic "" declaration leaf
+`ilist-plus-elisp-build-header' fabricates for a Section/Subsection
+header too, since that leaf's position is the same raw position the
+header's own leaf in RAW was keyed under when the table was built.
+TRANSLATOR is the same as for `ilist-plus--entry-position'.
 
 ```
 (defun ilist-plus--entry-range (entry buffer &optional translator)
-  "ENTRY's true (BEG . END) span, or nil if it has no position of its
-own or BUFFER's indexer doesn't tag ranges (see
-`ilist-plus--range-table', elisp-only via
-`ilist-plus-elisp-parse-and-tag-ranges'). Looks up ENTRY's own
-`ilist-plus--entry-position' (normalized to a plain integer, since two
-distinct marker objects at the same buffer position are not `eql') in
-BUFFER's range table -- this works for the synthetic \"\" declaration leaf
-`ilist-plus-elisp-build-header' fabricates for a Section/Subsection header
-too, since that leaf's position is the same raw position the header's own
-leaf in RAW was keyed under when the table was built.
-TRANSLATOR is as for `ilist-plus--entry-position'."
+  "Return the ENTRY's true (BEG . END) span.
+nil if it has no position of its own or BUFFER's indexer doesn't tag
+ranges. Looks up ENTRY's own `ilist-plus--entry-position' in BUFFER's
+range table. This works for the synthetic \"\" declaration leaf
+`ilist-plus-elisp-build-header' fabricates for a Section/Subsection
+header too, since that leaf's position is the same raw position the
+header's own leaf in RAW was keyed under when the table was built.
+TRANSLATOR is the same as for `ilist-plus--entry-position'."
   (let ((pos (ilist-plus--entry-position entry translator)))
     (when pos
       (let ((key (if (markerp pos) (marker-position pos) pos))
@@ -2794,31 +2750,15 @@ TRANSLATOR is as for `ilist-plus--entry-position'."
 ```
 
 ## ilist-plus--mark-modified
->Mark LEAF-MODIFIED (via INDEX-TABLE, a hash table from entry to its
-index in the flattened, display-order list) for every leaf in ENTRIES --
-any nesting depth -- whose own `ilist-plus--entry-range' overlaps a
-`diff-hl' hunk in BUFFER, per `ilist-plus--section-modified-p'. A
-container is marked whenever any of its descendants is (plain recursive
-OR, no separate span check of its own). Ranges are computed once, up
-front, from true physical adjacency across every entry regardless of
-category (see `ilist-plus-elisp-parse-and-tag-ranges'), so they already
-partition the buffer without any gaps. Returns non-nil if anything in
-ENTRIES or their descendants got marked.  TRANSLATOR is as for
-`ilist-plus--entry-position'.
+>Mark LEAF-MODIFIED for every leaf in ENTRIES.
+Any nesting depth. whose own `ilist-plus--entry-range' overlaps a
+`diff-hl' hunk in BUFFER will be marked. Retrieve against the INDEX-TABLE
 
 ```
 (defun ilist-plus--mark-modified (entries buffer index-table leaf-modified &optional translator)
-  "Mark LEAF-MODIFIED (via INDEX-TABLE, a hash table from entry to its
-index in the flattened, display-order list) for every leaf in ENTRIES --
-any nesting depth -- whose own `ilist-plus--entry-range' overlaps a
-`diff-hl' hunk in BUFFER, per `ilist-plus--section-modified-p'. A
-container is marked whenever any of its descendants is (plain recursive
-OR, no separate span check of its own). Ranges are computed once, up
-front, from true physical adjacency across every entry regardless of
-category (see `ilist-plus-elisp-parse-and-tag-ranges'), so they already
-partition the buffer without any gaps. Returns non-nil if anything in
-ENTRIES or their descendants got marked.  TRANSLATOR is as for
-`ilist-plus--entry-position'."
+  "Mark LEAF-MODIFIED for every leaf in ENTRIES.
+Any nesting depth. whose own `ilist-plus--entry-range' overlaps a
+`diff-hl' hunk in BUFFER will be marked. Retrieve against the INDEX-TABLE"
   (let (any-modified)
     (dolist (entry entries)
       (let ((modified
@@ -2833,15 +2773,13 @@ ENTRIES or their descendants got marked.  TRANSLATOR is as for
 ```
 
 ## ilist-plus-highlight-modified-entries
->Overlay `ilist-plus-modified-face' on the lines of the Ilist buffer
-IBUF covering a source section with a pending `diff-hl' change, via
-`ilist-plus--mark-modified'.
+>Overlay `ilist-plus-modified-face' on the lines of the Ilist buffer.
+IBUF is the ilistplus buffer.
 
 ```
 (defun ilist-plus-highlight-modified-entries (ibuf)
-  "Overlay `ilist-plus-modified-face' on the lines of the Ilist buffer
-IBUF covering a source section with a pending `diff-hl' change, via
-`ilist-plus--mark-modified'."
+  "Overlay `ilist-plus-modified-face' on the lines of the Ilist buffer.
+IBUF is the ilistplus buffer."
   (let ((src-buf (buffer-local-value 'ilist-plus--source ibuf))
         (entries (buffer-local-value 'ilist-plus--entries ibuf)))
     (when (buffer-live-p src-buf)
@@ -2858,7 +2796,7 @@ IBUF covering a source section with a pending `diff-hl' change, via
           (let ((starts (ilist-plus--line-starts))
                 (inhibit-read-only t))
             (dotimes (i (min n (length starts)))
-              (when (aref leaf-modified i)
+	      (when (aref leaf-modified i)
                 (let ((ov (make-overlay (aref starts i)
                                         (save-excursion (goto-char (aref starts i))
                                                         (line-end-position)))))
@@ -2869,9 +2807,9 @@ IBUF covering a source section with a pending `diff-hl' change, via
 
 # Global minor mode
 
-Everything the mode installs -- hooks on `emacs-lisp-mode-hook'/`enable-theme-functions', the
-mode-line format and the `imenu-list-smart-toggle' redirection -- is inherently global, so this
-is a `:global' minor mode rather than a buffer-local one.  `ilist-plus-toggle' requires it.
+Everything the mode installs. This adds hooks on `emacs-lisp-mode-hook'/`enable-theme-functions'.
+The mode-line format and the `imenu-list-smart-toggle' redirection is inherently global, so this
+is a `:global' minor mode rather than a buffer-local one.
 
 ```
 (defvar ilist-plus-mode--saved-mode-line-format 'unsaved
@@ -2880,8 +2818,11 @@ The symbol `unsaved' when it was not touched.")
 ```
 
 ## ilist-plus-mode--enable
+>Enable ilist-plus global mode.
+
 ```
 (defun ilist-plus-mode--enable ()
+  "Enable ilist-plus global mode."
   (ilist-plus--modus-apply-heading-colors)
   (when (and ilist-plus-imenu-list-compat (boundp 'imenu-list-mode-line-format)
              (eq ilist-plus-mode--saved-mode-line-format 'unsaved))
@@ -2897,14 +2838,18 @@ The symbol `unsaved' when it was not touched.")
   (add-hook 'enable-theme-functions #'ilist-plus--theme-change-setup)
   (add-hook 'delete-frame-functions #'ilist-plus--frame-deleted)
   (add-hook 'after-make-frame-functions #'ilist-plus--drop-duplicate-frame-id)
+  (add-hook 'window-configuration-change-hook #'ilist-plus--restart-timer-maybe)
   ;; Keeps existing `imenu-list-smart-toggle' key bindings working if in compat mode
   (when ilist-plus-imenu-list-compat
     (advice-add 'imenu-list-smart-toggle :override #'ilist-plus-toggle)))
 ```
 
 ## ilist-plus-mode--disable
+>Turnoff ilist-plus.
+
 ```
 (defun ilist-plus-mode--disable ()
+  "Turnoff ilist-plus."
   (unless (eq ilist-plus-mode--saved-mode-line-format 'unsaved)
     (setq imenu-list-mode-line-format ilist-plus-mode--saved-mode-line-format
           ilist-plus-mode--saved-mode-line-format 'unsaved))
@@ -2912,6 +2857,7 @@ The symbol `unsaved' when it was not touched.")
   (remove-hook 'enable-theme-functions #'ilist-plus--theme-change-setup)
   (remove-hook 'delete-frame-functions #'ilist-plus--frame-deleted)
   (remove-hook 'after-make-frame-functions #'ilist-plus--drop-duplicate-frame-id)
+  (remove-hook 'window-configuration-change-hook #'ilist-plus--restart-timer-maybe)
   (advice-remove 'imenu-list-smart-toggle #'ilist-plus-toggle))
 ```
 

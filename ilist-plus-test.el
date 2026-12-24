@@ -22,6 +22,7 @@
 (let ((dir (file-name-directory (or load-file-name buffer-file-name default-directory))))
   (add-to-list 'load-path dir))
 (require 'ilist-plus)
+(require 'ilist-plus-treesit)
 
 ;;; Test helpers
 
