@@ -43,10 +43,6 @@ functor like `ilist-plus-get-field-name'."
   (cons (funcall name-func node)
         (ilist-plus-make-marker buffer (treesit-node-start node))))
 
-(defun ilist-plus-compare (left right)
-  "Compare two imenu nodes LEFT and RIGHT."
-  (string-lessp (car left) (car right)))
-
 ;; Sort a list of imenu nodes
 (defun ilist-plus-sort (seq)
   (sort seq 'ilist-plus-compare))
@@ -96,7 +92,6 @@ functor like `ilist-plus-get-field-name'."
     (let ((classes '())
           (interfaces '())
           (enums '())
-          (subresults '())
           (result '()))
 
       (dolist (node (treesit-node-children (treesit-buffer-root-node)))
@@ -110,8 +105,6 @@ functor like `ilist-plus-get-field-name'."
                    (object-start (treesit-node-start node)))
 
               (push (cons "declaration" (ilist-plus-make-marker buffer object-start)) subleafs)
-              (unless (assoc type subresults) (push (cons type nil) subresults))
-              (push (cons objectname subleafs) (cdr (assoc type subresults)))
 
               (cond ((equal type "class_declaration")
                      (push (cons objectname subleafs) classes))
@@ -121,8 +114,7 @@ functor like `ilist-plus-get-field-name'."
                      (push (cons objectname subleafs) interfaces)))))))
 
       (when enums (push (cons "Enums" (reverse enums)) result))
-      (when (assoc "class_declaration" subresults)
-        (push (cons "Classes" (reverse (cdr (assoc "class_declaration" subresults)))) result))
+      (when classes (push (cons "Classes" (reverse classes)) result))
       (when interfaces (push (cons "Interfaces" (reverse interfaces)) result))
       result)))
 

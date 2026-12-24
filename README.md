@@ -1,4 +1,4 @@
-# ilist
+# ilist-plus
 
 Copyright (C) 2026 Benjamin Leis
 

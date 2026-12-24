@@ -253,7 +253,7 @@ Nil means imenu positions are used as they are."
 
 (defcustom ilist-plus-entry-spacing 0.25
   "Padding to add between entries."
-  :type '(choise (natnum :tag "Pixels")
+  :type '(choice (natnum :tag "Pixels")
 		 (float :tag "Fraction of line height"))
   :group 'ilist-plus)
 
@@ -446,14 +446,14 @@ Default to the current frame if FRAME isn't supplied."
       (modus-themes-get-color-value name overrides)
     (or fallback "black")))
 
-(defun ilist-plus--hl-attributes ()
-  "Attributes for `ilist-plus-hl-face'.
+(defun ilist-plus--hl-spec ()
+  "Face spec for `ilist-plus-hl-face'.
 Use modus `fg-hl-imenu' as the foreground, else inherit from `highlight'."
-  (let ((fg (and (fboundp 'modus-themes-get-color-value)
-                 (modus-themes-get-color-value 'fg-hl-imenu t))))
-    (if (stringp fg)
-        (list :inherit 'ilist-plus-face :foreground fg :weight 'bold)
-      (list :inherit '(highlight ilist-plus-face) :foreground 'unspecified :weight 'bold))))
+  (let ((fg (ilist-plus--modus-color 'fg-hl-imenu t 'unspecified)))
+    `((t ,@(if (stringp fg)
+               `(:inherit ilist-plus-face :foreground ,fg)
+             '(:inherit (highlight ilist-plus-face)))
+         :weight bold))))
 
 ;; `mode-line-highlight' usually draws a box, which adds pixels around the hovered text and shifts
 ;; the icon; drop the box so hovering only changes colors.
@@ -551,7 +551,7 @@ structure."
 
 ;; I need a more visible highlight for the current block
 (defface ilist-plus-hl-face
-  `((t ,(ilist-plus--hl-attributes)))
+  (ilist-plus--hl-spec)
   "A new custom face for highlighting."
   :group 'ilist-plus)
 
@@ -865,6 +865,7 @@ Calculated from the start of line I+1 (i.e. *after* I's own header line
 
 (define-derived-mode ilist-plus-major-mode special-mode "Ilist"
   "Major mode of the per-frame `*IListPlus[N]' outline buffers."
+  (add-hook 'kill-buffer-hook #'ilist-plus--on-kill nil t)
   (setq-local mode-line-format (or (ilist-plus--opt 'mode-line-format)
                                    (ilist-plus--build-mode-line-format)))
   ;; Wire in my custom highlight face.
@@ -1379,6 +1380,27 @@ The outline is built from SOURCE, or by default from the buffer shown in
       (dedicated . t)
       (window-parameters . ((no-delete-other-windows . t))))))
 
+(defvar-local ilist-plus--shown nil
+  "Non-nil between the open and close hooks of this Ilist.")
+
+(defun ilist-plus--note-visibility (ibuf shown)
+  "Run IBUF's open or close hook if its visibility changed to SHOWN."
+  (with-current-buffer ibuf
+    (unless (eq ilist-plus--shown shown)
+      (setq ilist-plus--shown shown)
+      (ilist-plus--run-hooks (if shown 'open-hook 'close-hook)))))
+
+;; Catches windows shown or hidden by other commands, e.g. `delete-window'.
+(defun ilist-plus--sync-visibility ()
+  "Run the open and close hooks of Ilists whose visibility changed."
+  (dolist (ibuf (ilist-plus--buffers))
+    (ilist-plus--note-visibility ibuf (and (ilist-plus--window ibuf) t))))
+
+;; Killing the buffer (which frame deletion does) also hides it.
+(defun ilist-plus--on-kill ()
+  "Run the close hook of an Ilist being killed."
+  (ilist-plus--note-visibility (current-buffer) nil))
+
 (defun ilist-plus--open ()
   "Show the selected frame's Ilist, built from the current buffer."
   (let ((source (current-buffer))
@@ -1389,8 +1411,7 @@ The outline is built from SOURCE, or by default from the buffer shown in
         (pop-to-buffer ibuf (ilist-plus--display-action))
       (display-buffer ibuf (ilist-plus--display-action)))
     (ilist-plus-update t (selected-frame) source)
-    (with-current-buffer ibuf
-      (ilist-plus--run-hooks 'open-hook))))
+    (ilist-plus--note-visibility ibuf t)))
 
 (defun ilist-plus--close (&optional frame)
   "Hide FRAME's (default: the selected frame's) Ilist."
@@ -1399,8 +1420,7 @@ The outline is built from SOURCE, or by default from the buffer shown in
     (when (and (frame-live-p frame) ibuf)
       (quit-windows-on ibuf nil frame)
       (bury-buffer ibuf)
-      (with-current-buffer ibuf
-        (ilist-plus--run-hooks 'close-hook)))
+      (ilist-plus--note-visibility ibuf (and (ilist-plus--window ibuf) t)))
     (unless (cl-some #'ilist-plus--window (ilist-plus--buffers))
       (ilist-plus--stop-timer))))
 
@@ -1507,6 +1527,10 @@ Folds hiding the entry are opened.  The source buffer is not touched."
 
 ;;; Sorting
 
+(defun ilist-plus-compare (left right)
+  "Compare two imenu nodes LEFT and RIGHT."
+  (string-lessp (car left) (car right)))
+
 ;; Buffer-local sort/grouping strategy, set via `ilist-plus-switch-sort' and
 ;; multiplexed on by `ilist-plus-sort-advice' and, for the elisp indexer,
 ;; `ilist-plus-elisp-index' itself. One of:
@@ -1556,17 +1580,13 @@ For use in the mode-line."
           (setq leaf-entries (cons entry leaf-entries))
         (let* ((objects (cdr entry))
                (type (car entry))
-               (sorted-objects (sort objects
-                                     (lambda (left right)
-                                       (string-lessp (car left) (car right))))))
+               (sorted-objects (sort objects #'ilist-plus-compare)))
 
           (setq sorted-entries (append sorted-entries (list (cons type sorted-objects)))))))
 
     ;; Sort the top level leaf entries
     (setq sorted-entries (append sorted-entries
-				 (sort leaf-entries
-				       (lambda (left right)
-					 (string-lessp (car left) (car right))))))))
+				 (sort leaf-entries #'ilist-plus-compare)))))
 
 ;; Interactive command to make it easy to swap how the symbols are sorted
 ;; Note: default is to go by position so we don't have to override for that.
@@ -1896,12 +1916,17 @@ This will use a custom sort strategy if specified."
        :foreground (modus-themes-get-color-value
                     (intern (format "fg-heading-%d" (1+ n))) t)))))
 
+;; Replace only the default spec, so theme and user customizations still win.
+(defun ilist-plus--refresh-hl-face ()
+  "Recompute `ilist-plus-hl-face' from the current theme."
+  (face-spec-set 'ilist-plus-hl-face (ilist-plus--hl-spec) 'face-defface-spec))
+
 ;; Redefine the face when the theme changes.
 (defun ilist-plus--theme-change-setup (&rest _)
   "Callback to use adjust when a theme change occurs."
   (set-face-attribute 'ilist-plus-modified-face nil
 		      :background (ilist-plus--modus-color 'bg-changed nil "yellow"))
-  (apply #'set-face-attribute 'ilist-plus-hl-face nil (ilist-plus--hl-attributes))
+  (ilist-plus--refresh-hl-face)
   (ilist-plus--modus-apply-heading-colors))
 
 
@@ -1986,6 +2011,7 @@ The symbol `unsaved' when it was not touched.")
 
 (defun ilist-plus-mode--enable ()
   "Enable ilist-plus global mode."
+  (ilist-plus--refresh-hl-face)
   (ilist-plus--modus-apply-heading-colors)
   (when (and ilist-plus-imenu-list-compat (boundp 'imenu-list-mode-line-format)
              (eq ilist-plus-mode--saved-mode-line-format 'unsaved))
@@ -2002,6 +2028,7 @@ The symbol `unsaved' when it was not touched.")
   (add-hook 'delete-frame-functions #'ilist-plus--frame-deleted)
   (add-hook 'after-make-frame-functions #'ilist-plus--drop-duplicate-frame-id)
   (add-hook 'window-configuration-change-hook #'ilist-plus--restart-timer-maybe)
+  (add-hook 'window-configuration-change-hook #'ilist-plus--sync-visibility)
   ;; Keeps existing `imenu-list-smart-toggle' key bindings working if in compat mode
   (when ilist-plus-imenu-list-compat
     (advice-add 'imenu-list-smart-toggle :override #'ilist-plus-toggle)))
@@ -2016,6 +2043,7 @@ The symbol `unsaved' when it was not touched.")
   (remove-hook 'delete-frame-functions #'ilist-plus--frame-deleted)
   (remove-hook 'after-make-frame-functions #'ilist-plus--drop-duplicate-frame-id)
   (remove-hook 'window-configuration-change-hook #'ilist-plus--restart-timer-maybe)
+  (remove-hook 'window-configuration-change-hook #'ilist-plus--sync-visibility)
   (advice-remove 'imenu-list-smart-toggle #'ilist-plus-toggle))
 
 ;;;###autoload
