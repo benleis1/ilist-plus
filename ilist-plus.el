@@ -69,7 +69,7 @@
 ;; and ilist-plus-modified-face.
 
 ;; 2. Recommended: a fg-hl-imenu entry in modus-themes-common-palette-overrides
-;;      — without it the highlight face has no foreground color.
+;;      — without it the highlight face falls back to the `highlight' face.
 
 ;; 3. Optional: diff-hl package + global-diff-hl-mode enabled, for the
 ;; VC-modified highlighting to work
@@ -446,10 +446,14 @@ Default to the current frame if FRAME isn't supplied."
       (modus-themes-get-color-value name overrides)
     (or fallback "black")))
 
-(defun ilist-plus--hl-foreground ()
-  "Foreground for `ilist-plus-hl-face': modus `fg-hl-imenu', else nil."
-  (and (fboundp 'modus-themes-get-color-value)
-       (modus-themes-get-color-value 'fg-hl-imenu t)))
+(defun ilist-plus--hl-attributes ()
+  "Attributes for `ilist-plus-hl-face'.
+Use modus `fg-hl-imenu' as the foreground, else inherit from `highlight'."
+  (let ((fg (and (fboundp 'modus-themes-get-color-value)
+                 (modus-themes-get-color-value 'fg-hl-imenu t))))
+    (if (stringp fg)
+        (list :inherit 'ilist-plus-face :foreground fg :weight 'bold)
+      (list :inherit '(highlight ilist-plus-face) :foreground 'unspecified :weight 'bold))))
 
 ;; `mode-line-highlight' usually draws a box, which adds pixels around the hovered text and shifts
 ;; the icon; drop the box so hovering only changes colors.
@@ -547,7 +551,7 @@ structure."
 
 ;; I need a more visible highlight for the current block
 (defface ilist-plus-hl-face
-  `((t (:inherit ilist-plus-face :foreground ,(ilist-plus--hl-foreground) :weight bold)))
+  `((t ,(ilist-plus--hl-attributes)))
   "A new custom face for highlighting."
   :group 'ilist-plus)
 
@@ -1897,8 +1901,7 @@ This will use a custom sort strategy if specified."
   "Callback to use adjust when a theme change occurs."
   (set-face-attribute 'ilist-plus-modified-face nil
 		      :background (ilist-plus--modus-color 'bg-changed nil "yellow"))
-  (when-let* ((fg (ilist-plus--hl-foreground)))
-    (set-face-attribute 'ilist-plus-hl-face nil :foreground fg))
+  (apply #'set-face-attribute 'ilist-plus-hl-face nil (ilist-plus--hl-attributes))
   (ilist-plus--modus-apply-heading-colors))
 
 
