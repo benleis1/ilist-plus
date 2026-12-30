@@ -11,8 +11,8 @@
 
 ;;; Commentary:
 
-;; Hierarchical imenu index for treesitter java.  Autoloaded by ilist-plus
-;; the first time `ilist-plus-java-ts-index' is called.
+;; Hierarchical imenu indexes for treesitter java and typst.  Autoloaded by
+;; ilist-plus the first time one of them is called.
 
 ;;; Code:
 
@@ -117,6 +117,69 @@ functor like `ilist-plus-get-field-name'."
       (when classes (push (cons "Classes" (reverse classes)) result))
       (when interfaces (push (cons "Interfaces" (reverse interfaces)) result))
       result)))
+
+;; Typst.  Headings are flat siblings in the grammar, so nest them by level.
+
+(defun ilist-plus-typst-plain-text (node)
+  "Return the text of the typst NODE without its markup."
+  (let* ((type (treesit-node-type node))
+         (call (and (equal type "code") (treesit-node-child node 0 t)))
+         (body (and call (equal (treesit-node-type call) "call")
+                    (treesit-node-child call -1 t))))
+    (cond
+     ((member type '("label" "comment")) "")
+     ((equal type "escape") (substring (treesit-node-text node t) 1))
+     ((equal (treesit-node-type body) "content")
+      (ilist-plus-typst-plain-text body))
+     ((= (treesit-node-child-count node) 0) (treesit-node-text node t))
+     (t (let ((pos (treesit-node-start node))
+              (markup (pcase type
+                        ("heading" "\\`=+\\'")
+                        ((or "strong" "emph" "raw_span" "content")
+                         "\\`[]*_`[]\\'")))
+              parts)
+          (dolist (child (treesit-node-children node))
+            (push (buffer-substring-no-properties
+                   pos (treesit-node-start child))
+                  parts)
+            (unless (and markup
+                         (string-match-p markup (treesit-node-type child)))
+              (push (ilist-plus-typst-plain-text child) parts))
+            (setq pos (treesit-node-end child)))
+          (push (buffer-substring-no-properties pos (treesit-node-end node))
+                parts)
+          (apply #'concat (nreverse parts)))))))
+
+(defun ilist-plus-typst-nest (headings)
+  "Nest HEADINGS, a list of (LEVEL NAME . POSITION), into an imenu alist."
+  (let (index)
+    (while headings
+      (pcase-let ((`(,level ,name . ,pos) (pop headings))
+                  (children nil))
+        (while (and headings (> (caar headings) level))
+          (push (pop headings) children))
+        (push (if children
+                  ;; Leading glyph entry jumps to the parent heading itself.
+                  (cons name (cons (cons "" pos)
+                                   (ilist-plus-typst-nest (nreverse children))))
+                (cons name pos))
+              index)))
+    (nreverse index)))
+
+;; to turn on - (setq imenu-create-index-function 'ilist-plus-typst-ts-index)
+(defun ilist-plus-typst-ts-index ()
+  "Return the typst imenu index with headings nested by level."
+  (let ((headings
+         (mapcar (pcase-lambda (`(,_ . ,node))
+                   (cons (length (treesit-node-text
+                                  (treesit-node-child node 0) t))
+                         (cons (string-trim (ilist-plus-typst-plain-text node))
+                               (copy-marker (treesit-node-start node)))))
+                 (treesit-query-capture 'typst '((heading) @heading)))))
+    ;; Keep the other categories the major mode defines, such as Functions.
+    (append (assoc-delete-all "Headings" (treesit-simple-imenu))
+            (and headings
+                 `(("Headings" . ,(ilist-plus-typst-nest headings)))))))
 
 (provide 'ilist-plus-treesit)
 ;;; ilist-plus-treesit.el ends here

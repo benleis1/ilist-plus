@@ -156,8 +156,9 @@
 (declare-function eglot-range-region "eglot")
 (declare-function eglot-managed-p "eglot")
 
-;; Loaded on first use so treesit is only pulled in when the indexer is wanted.
+;; Loaded on first use so treesit is only pulled in when an indexer is wanted.
 (autoload 'ilist-plus-java-ts-index "ilist-plus-treesit" nil t)
+(autoload 'ilist-plus-typst-ts-index "ilist-plus-treesit")
 
 (defvar ilist-plus-mode)
 (defvar imenu-list-mode-line-format)
